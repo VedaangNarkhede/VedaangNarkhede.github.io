@@ -18,7 +18,7 @@
   width: .85rem; height: .85rem; border-top: 1px solid var(--accent); border-right: 1px solid var(--accent);
 }
 .home-intro { min-width: 0; }
-.home-discipline, .home-dates, .home-contact-links, .home-contact-details, .home-skill-tree { font-family: var(--mono); }
+.home-discipline, .home-dates, .home-contact-links, .home-skill-tree { font-family: var(--mono); }
 .home-discipline {
   display: flex; align-items: center; gap: .65rem; margin: 0;
   color: var(--accent); font-size: .9rem; font-weight: 560;
@@ -58,14 +58,14 @@ html[data-page-hidden] .home-portrait .home-portrait-plate::after { animation-pl
   75% { opacity: .7; }
   85%, 100% { transform: translateY(0); opacity: 0; }
 }
-.home-contact-links, .home-contact-details, .home-skill-tree, .home-skill-tags,
+.home-contact-links, .home-skill-tree, .home-skill-tags,
 .home-education-list, .home-awards { list-style: none; padding: 0; margin: 0; }
 .home-contact-links {
   grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: .25rem 1.7rem; align-items: center;
   padding-top: .65rem; border-top: 1px solid var(--line); color: var(--accent); font-size: .9rem;
 }
-.home-contact-links a, .home-contact-details a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: inherit; }
-.home-contact-links a:hover, .home-contact-details a:hover .home-contact-value { text-decoration: underline; text-underline-offset: .23em; }
+.home-contact-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: inherit; }
+.home-contact-links a:hover { text-decoration: underline; text-underline-offset: .23em; }
 .home-section-title {
   margin: 0 0 clamp(1.5rem, 2.5vw, 2.5rem); color: var(--ink); text-wrap: balance;
   font: 620 clamp(2rem, 3.7vw, 3.5rem)/1.02 var(--sans); letter-spacing: -.06em;
@@ -140,13 +140,7 @@ html[data-page-hidden] .home-portrait .home-portrait-plate::after { animation-pl
 .home-award h3 { margin: .34rem 0 .75rem; font: 400 clamp(1.65rem,2.7vw,2.9rem)/1.12 var(--folio-type); letter-spacing: -.038em; }
 .home-award-period { margin: 0; color: var(--accent); font: 600 .875rem/1.5 var(--mono); }
 .home-award-link { display: inline-block; margin-top: .45rem; padding-block: .45rem; color: var(--accent); text-underline-offset: .23em; }
-.home-contact-details {
-  display: flex; justify-content: space-between; flex-wrap: wrap; gap: .9rem 2.4rem; padding-block: 1.6rem 2.3rem;
-}
-.home-contact-details li { min-width: 0; }
-.home-contact-details a { align-items: flex-start; flex-direction: column; gap: .2rem; font-size: .91rem; overflow-wrap: anywhere; }
 .home-contact-label { font-weight: 600; color: var(--accent); }
-.home-contact-value { color: var(--muted); }
 @media (max-width:920px) {
   .home-skill-row { grid-template-columns: minmax(0,1fr); }
 }
@@ -169,7 +163,6 @@ html[data-page-hidden] .home-portrait .home-portrait-plate::after { animation-pl
   .home-portrait { grid-column: 2; grid-row: 2; padding: .47rem; width: 100%; }
   .home-summary, .home-contact-links { grid-column: 1/-1; }
   .home-contact-links { column-gap: 1.3rem; }
-  .home-contact-details { flex-direction: column; }
 }
 @media (max-width:420px) {
   .home-background { padding-top: 2.4rem; }

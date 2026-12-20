@@ -1,14 +1,13 @@
 import {plainProse,writeProse} from '../Prose.js';
 import {element, initials, link} from './Elements.js';
 
-function contactList(contacts, full = false) {
-  const list = element('ul', full ? 'home-contact-details' : 'home-contact-links');
+function contactList(contacts) {
+  const list = element('ul', 'home-contact-links');
   for (const {label, value, href} of contacts) {
     const item = element('li');
     const anchor = link(href);
     anchor.append(element('span', 'home-contact-label', label));
-    if (full) anchor.append(element('span', 'home-contact-value', value));
-    else anchor.setAttribute('aria-label', label + ', ' + value);
+    anchor.setAttribute('aria-label', label + ', ' + value);
     item.append(anchor);
     list.append(item);
   }
@@ -128,5 +127,4 @@ export function renderSections(host, profile, signal) {
     host.querySelector('#' + section).hidden = profile[section].length === 0;
   }
   host.querySelector('.home-background').hidden = !profile.skills.length && !profile.education.length;
-  host.querySelector('.home-footer').append(contactList(profile.contacts, true));
 }

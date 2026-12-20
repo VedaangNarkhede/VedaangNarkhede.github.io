@@ -30,19 +30,26 @@
 .blueprints .bp-heading :is(h1,h2) {font-size:clamp(2.95rem,6.6vw,6.6rem); line-height:.99; letter-spacing:-.07em}
 .blueprints .bp-heading em {color:var(--bp-accent)}
 .blueprints .bp-heading p:not(.eyeline) {max-width:54ch; font-size:clamp(1rem,1.4vw,1.18rem); color:var(--secondary)}
-.blueprints :is(.tags,.project-index,.chapter-nav,.bp-end) {display:flex; flex-wrap:wrap; gap:.6rem}
-.blueprints :is(.action,.project-index button,.chapter-nav button) {
+.blueprints :is(.tags,.project-filters,.chapter-nav,.bp-end) {display:flex; flex-wrap:wrap; gap:.6rem}
+.blueprints :is(.action,.project-filters button,.chapter-nav button) {
   color:var(--bp-ink); background:linear-gradient(140deg,var(--shine),transparent),var(--panel);
   border:1px solid var(--hair); border-radius:2rem; padding:.55rem .95rem;
   font:600 .88rem/1.4 var(--sans,"Segoe UI",system-ui,sans-serif); text-decoration:none; cursor:pointer;
 }
-.blueprints :is(.action,.project-index button,.chapter-nav button):hover {border-color:var(--bp-accent)}
+.blueprints :is(.action,.project-filters button,.chapter-nav button):hover {border-color:var(--bp-accent)}
 .blueprints :is(.tags,.folder-tab,.eyeline,figcaption,.visual-head) {font:600 .79rem/1.45 var(--mono,Consolas,monospace); letter-spacing:.045em}
 .blueprints .tags {padding:0; margin:1rem 0; list-style:none}
 .blueprints .tags li {padding:.2rem .5rem; border:1px solid var(--hair); border-radius:.25rem}
 .blueprints .action {display:inline-flex; align-items:center; padding:.7rem 1.05rem; min-height:44px}
 .blueprints.bp-overview {padding-block:clamp(3rem,6vw,6.5rem) 2rem}
-.blueprints .project-index {padding:.8rem 0 1.4rem}
+.blueprints .project-filters {padding:.8rem 0 .65rem}
+.blueprints .project-filters button {min-height:44px; transition:background .2s,border-color .2s,box-shadow .2s}
+.blueprints .project-filters button[aria-pressed="true"] {
+  color:var(--bp-accent); border-color:var(--bp-accent); background:linear-gradient(140deg,var(--shine),transparent),var(--face);
+  box-shadow:0 0 16px color-mix(in srgb,var(--bp-accent) 24%,transparent),inset 0 1px var(--shine);
+}
+.blueprints .project-filter-status {margin:0 0 .65rem; color:var(--secondary); font:.82rem/1.4 var(--mono)}
+.blueprints .project-empty {padding:2rem 0; color:var(--secondary)}
 .blueprints .dossier {
   min-height:calc(100svh - var(--mast,64px)); padding:clamp(1.1rem,4vh,3.4rem) 0;
   display:flex; flex-direction:column; justify-content:center; scroll-margin-top:var(--mast,64px);
@@ -85,5 +92,5 @@
   .blueprints :is(.bp-heading,.dossier-sheet) {grid-template-columns:1fr; gap:1rem}
   .blueprints .brief > div {grid-template-columns:4.4rem 1fr; gap:.4rem}
   .blueprints .dossier-sheet {min-height:0}
-  .blueprints .project-index {gap:.4rem}
+  .blueprints .project-filters {gap:.4rem}
 }

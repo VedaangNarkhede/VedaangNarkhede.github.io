@@ -1,6 +1,7 @@
 [
   {
     "id": "perception",
+    "category": "ai-ml",
     "name": "Geometry-Aware Perception",
     "discipline": "Computer vision",
     "question": "How do you turn a plain image of road into a usefull description of the road like are there any obstacles/vehicles/signal light, or which direction does the road lead to?",
@@ -24,6 +25,7 @@
   },
   {
     "id": "triage",
+    "category": "ai-ml",
     "name": "AI Triage System",
     "discipline": "Applied AI · RAG",
     "question": "How can a reviewer trace a suggestion back to what the patient reported and what the system retrieved?",
@@ -49,6 +51,7 @@
   },
   {
     "id": "compiler",
+    "category": "software-engineering",
     "name": "NanoScript Compiler",
     "discipline": "Systems",
     "question": "What happens between writing a program and actually handling how a program compiles and turns into an executable.",
@@ -70,6 +73,7 @@
   },
   {
     "id": "rooms",
+    "category": "software-engineering",
     "name": "Obsidian Rooms",
     "discipline": "Full stack",
     "question": "How can any person share his local notes to other person, and even share messy connected notes scattered here and there with just one click?",
@@ -94,6 +98,7 @@
   },
   {
     "id": "blendergrid",
+    "category": "software-engineering",
     "name": "BlenderGrid",
     "discipline": "Distributed systems",
     "question": "How can a render job finish when one worker goes offline or how can someone with low compute resources get his models rendered?",
@@ -119,6 +124,7 @@
   },
   {
     "id": "federated",
+    "category": "ai-ml",
     "name": "Federated Traffic Forecasting",
     "discipline": "Machine Learning",
     "question": "Can separate cellular sites update a common traffic forecasting model, or in other words can distributed data be somehow used for better prediction with secure data transfer?",
@@ -144,6 +150,7 @@
   },
   {
     "id": "banking",
+    "category": "other",
     "name": "Banking dApp",
     "discipline": "Blockchain",
     "question": "How can a wallet interface expose different actions for active and matured deposits through a secure decentralized manner?",
@@ -171,6 +178,7 @@
   },
   {
     "id": "hack-voting",
+    "category": "other",
     "name": "Multiparty Voting System",
     "discipline": "Full stack · Cryptography",
     "question": "How can someone vote completely anonymously without even the server getting to know who voted whom without duplicate votes.",
@@ -196,6 +204,7 @@
   },
   {
     "id": "hack-crypto",
+    "category": "ai-ml",
     "name": "Cipher Classification",
     "discipline": "Applied AI · Cryptography",
     "question": "If having a ciphertext, is there a way we could know from which algorithm it was encrypted? And if attackers could exploit those can we safeguard it?",
@@ -222,6 +231,7 @@
   },
   {
     "id": "diffusion",
+    "category": "ai-ml",
     "name": "Diffusion Image and Video Detection",
     "discipline": "Computer vision",
     "question": "How well do detectors distinguish generated images, and how do common edits affect their predictions?",
@@ -248,6 +258,7 @@
   },
   {
     "id": "denoising",
+    "category": "ai-ml",
     "name": "Deep Residual Network for Image Denoising",
     "discipline": "Computer vision",
     "question": "Can a network estimate the noise in an image so the original structure survives denoising?",
@@ -274,6 +285,7 @@
   },
   {
     "id": "gymkhana",
+    "category": "software-engineering",
     "name": "IIITV Student Gymkhana",
     "discipline": "Full stack",
     "question": "How can student organizers maintain an institute-wide calendar and archive without editing code for every announcement?",

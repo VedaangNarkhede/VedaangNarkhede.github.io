@@ -43,7 +43,6 @@ const layout = `
     <section id="projects" aria-label="Projects"></section>
     <section id="links" aria-label="Profile links"></section>
   </main>
-  <footer class="home-footer home-width" aria-label="Contact details"></footer>
   <button type="button" class="home-top" aria-label="Back to top" title="Back to top" hidden><span aria-hidden="true">↑</span></button>`;
 
 export function mountHome(host) {

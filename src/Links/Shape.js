@@ -6,10 +6,10 @@ export async function loadShape(image, brand) {
   mask.width = mask.height = maskSize;
   const ctx = mask.getContext('2d', {willReadFrequently: true});
   const isGitHub = brand === 'github.com';
-  const span = isGitHub ? 107 : 96;
-  const ratio = span / (isGitHub ? 496 : 448);
-  const imageHeight = ratio * 512;
-  const visibleHeight = isGitHub ? imageHeight : ratio * 448;
+  const isGmail = brand === 'gmail.com';
+  const span = isGitHub || isGmail ? 107 : 96;
+  const imageHeight = span * (isGmail ? 1 : 512 / (isGitHub ? 496 : 448));
+  const visibleHeight = isGitHub || isGmail ? imageHeight : span;
   ctx.drawImage(image, (maskSize - span) * .5, (maskSize - visibleHeight) * .5, span, imageHeight);
   const pixels = ctx.getImageData(0, 0, maskSize, maskSize).data;
   const alpha = new Uint8Array(maskSize * maskSize);

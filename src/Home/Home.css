@@ -45,7 +45,6 @@ body {margin:0; isolation:isolate}
   }
   .home-top span {transition:transform .18s ease}
   .home-top:hover span {transform:translateY(-2px)}
-  .home-footer {padding-left:max(0px,calc(82px - var(--gutter)))}
 }
 @media(prefers-reduced-motion:reduce) {.home-top span {transition:none}}
 :where(.portfolio-home) :where(h1,h2,h3,p,figure,ol) {margin:0}

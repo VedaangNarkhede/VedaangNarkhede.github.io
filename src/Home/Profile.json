@@ -2,14 +2,9 @@
   "name": "Vedaang Narkhede",
   "headline": "AI & software systems",
   "summary": "I am a student at Indian Institute of Information Technology, Vadodara, currently majoring in Computer Science and Engineering. I have build systems at the boundary of AI and infrastructure — from neural networks light enough to run on a Raspberry Pi to compilers that turn source code into machine instructions. I'm drawn to problems where \"it works\" isn't enough — I want to know why it's fast, why it's efficient, and where it breaks.",
-  "photo": "Home/Portrait.webp",
+  "photo": "Home/Asset4bfb6b7a577857ed1c8991ad86ee6b7a.jpg",
   "photoAlt": "Placeholder studio portrait",
   "contacts": [
-    {
-      "label": "Email",
-      "value": "vedaangnarkhede@gmail.com",
-      "href": "mailto:vedaangnarkhede@gmail.com"
-    },
     {
       "label": "GitHub",
       "value": "VedaangNarkhede",
@@ -19,6 +14,12 @@
       "label": "LinkedIn",
       "value": "Vedaang Narkhede",
       "href": "https://www.linkedin.com/in/vedaang-narkhede-470a9432a/"
+    },
+    {
+      "label": "Email",
+      "value": "vedaangnarkhede@gmail.com",
+      "href": "mailto:vedaangnarkhede@gmail.com",
+      "showcase": true
     }
   ],
   "education": [

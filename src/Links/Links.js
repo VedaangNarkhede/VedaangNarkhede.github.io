@@ -1,11 +1,12 @@
 import './Links.css';
 import github from './GitHub.svg';
 import linkedin from './LinkedIn.svg';
+import gmail from './Gmail.svg';
 import {assetUrl} from '../Assets.js';
 import {profile} from '../Home/Profile.js';
 import {element, initials, link} from '../Home/Elements.js';
 
-const brands = new Map([['github.com',github], ['linkedin.com',linkedin]]);
+const brands = new Map([['github.com',github], ['linkedin.com',linkedin], ['gmail.com',gmail]]);
 
 export function featuredContacts(contacts) {
   return contacts.filter(contact => {
@@ -21,7 +22,8 @@ function contactCard(contact, animatedHosts) {
   const mark = element('span','mark');
   mark.setAttribute('aria-hidden','true');
   const label = element('span','relay-initials',initials(contact.label));
-  const hostname = new URL(contact.href).hostname.replace(/^www\./,'');
+  const url = new URL(contact.href);
+  const hostname = url.protocol === 'mailto:' ? url.pathname.split('@').at(-1).toLowerCase() : url.hostname.replace(/^www\./,'');
   const builtin = brands.get(hostname);
   const custom = assetUrl('Links', contact.logo);
   if (custom || builtin) {

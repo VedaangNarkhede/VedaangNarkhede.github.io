@@ -1,7 +1,8 @@
 import {writeProse} from '../Prose.js';
 import {exhibit} from './Exhibit.js';
 import catalog from './Catalog.json';
-import {element, goToSection, link, tags} from './Elements.js';
+import {element, link, tags} from './Elements.js';
+import {projectDomains, projectDomain} from './Domains.js';
 import {installSettling} from './Settling.js';
 import './Blueprints.css';
 
@@ -35,20 +36,39 @@ export function mountProjects(host) {
   title.id = 'projects-title';
   title.append(element('em','','blueprints'));
   heading.append(title,element('p','','Browse the work, then open a project to follow the engineering decisions from input to output.'));
-  const index = element('nav','project-index');
-  index.setAttribute('aria-label','Jump to a project');
+  const filters = element('div','project-filters');
+  filters.setAttribute('role','group');
+  filters.setAttribute('aria-label','Filter projects by domain');
   const cards = catalog.map(projectCard);
-  for (const [i,item] of catalog.entries()) {
-    const button = element('button','',item.name);
-    button.type = 'button';
-    button.addEventListener('click',() => goToSection(cards[i]), {signal:scope.signal});
-    index.append(button);
+  const visibleCards = [...cards];
+  const status = element('p','project-filter-status');
+  status.setAttribute('role','status');
+  const empty = element('p','project-empty','No projects in this category yet.');
+  empty.hidden = true;
+  const buttons = new Map();
+  function applyFilter(value) {
+    visibleCards.length = 0;
+    cards.forEach((card,i) => {
+      card.hidden = value !== 'all' && projectDomain(catalog[i]) !== value;
+      if (!card.hidden) visibleCards.push(card);
+    });
+    for (const [key,button] of buttons) button.setAttribute('aria-pressed',String(key === value));
+    status.textContent = visibleCards.length + (visibleCards.length === 1 ? ' project' : ' projects');
+    empty.hidden = visibleCards.length !== 0;
   }
-  region.append(heading,index,...cards);
+  for (const [value,label] of [['all','All Projects'],...projectDomains]) {
+    const button = element('button','',label);
+    button.type = 'button';
+    button.addEventListener('click',() => applyFilter(value), {signal:scope.signal});
+    buttons.set(value,button);
+    filters.append(button);
+  }
+  applyFilter('all');
+  region.append(heading,filters,status,empty,...cards);
   host.replaceChildren(region);
   host.setAttribute('aria-labelledby',title.id);
   const inset = () => parseFloat(getComputedStyle(region).getPropertyValue('--mast')) || 0;
-  installSettling(region,cards,inset,scope.signal);
+  installSettling(region,visibleCards,inset,scope.signal);
   return () => {scope.abort(); region.remove();};
 }
 
