@@ -1,0 +1,9 @@
+GitHub and LinkedIn brand silhouettes are from Font Awesome Free 6.7.2 by Fonticons, Inc., copyright 2024, licensed under CC BY 4.0. The portfolio samples the silhouettes to render moving particles.
+
+GitHub icon https://github.com/FortAwesome/Font-Awesome/blob/6.7.2/svgs/brands/github.svg
+LinkedIn icon https://github.com/FortAwesome/Font-Awesome/blob/6.7.2/svgs/brands/linkedin-in.svg
+License https://creativecommons.org/licenses/by/4.0/
+
+Whiteout mountain photography is generated artwork from Vedaang's portfolio design studies. The responsive surface and depth map share the same camera framing.
+
+AI Triage System portal screenshot and architecture diagrams are from the LNMIIT HackCrux 2026 presentation by Ctrl Alt Elite (Vedaang Narkhede, Akshay Kumar Tapraniya, Ankesh Mishra and Param Sonawane).

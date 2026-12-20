@@ -1,0 +1,17 @@
+.contact-relay {padding-block:clamp(3rem,8vw,7rem)}
+.relay-heading {margin:0 0 1.5rem;font:600 clamp(2rem,4vw,4rem)/1 var(--sans);letter-spacing:-.06em}
+.relay-grid {position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.relay-grid + .relay-grid {margin-top:1rem}
+.relay-card {min-width:0;display:grid;grid-template-columns:clamp(78px,9vw,130px) minmax(0,1fr) auto;align-items:center;gap:.8rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;background:linear-gradient(115deg,var(--wash),var(--surface) 61%);box-shadow:inset 0 1px #ffffff45}
+.relay-card .mark {height:108px;display:grid;place-items:center}
+.relay-card img {width:48px;height:48px;object-fit:contain}
+[data-theme=dark] .relay-card .brand-silhouette {filter:invert(1)}
+.relay-initials {display:grid;place-items:center;width:54px;height:54px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--accent);font:600 1.3rem var(--mono)}
+.relay-name strong,.relay-name small {display:block;overflow-wrap:anywhere}
+.relay-name strong {font-size:clamp(1.15rem,2.5vw,2rem);letter-spacing:-.045em}
+.relay-name small {color:var(--muted);font:.85rem/1.45 var(--mono)}
+.relay-arrow {font-size:1.2rem;color:var(--accent)}
+.relay-grid canvas {position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;visibility:hidden}
+.relay-grid[data-ready] canvas {visibility:visible}
+.relay-grid[data-ready] .mark[data-brand] img {opacity:0}
+@media(max-width:700px){.relay-grid{grid-template-columns:1fr}.relay-card .mark{height:82px}}

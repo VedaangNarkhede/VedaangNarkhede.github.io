@@ -1,0 +1,152 @@
+{
+  "name": "Vedaang Narkhede",
+  "headline": "AI & software systems",
+  "summary": "I am a student at Indian Institute of Information Technology, Vadodara, currently majoring in Computer Science and Engineering. I have build systems at the boundary of AI and infrastructure — from neural networks light enough to run on a Raspberry Pi to compilers that turn source code into machine instructions. I'm drawn to problems where \"it works\" isn't enough — I want to know why it's fast, why it's efficient, and where it breaks.",
+  "photo": "Home/Portrait.webp",
+  "photoAlt": "Placeholder studio portrait",
+  "contacts": [
+    {
+      "label": "Email",
+      "value": "vedaangnarkhede@gmail.com",
+      "href": "mailto:vedaangnarkhede@gmail.com"
+    },
+    {
+      "label": "GitHub",
+      "value": "VedaangNarkhede",
+      "href": "https://github.com/VedaangNarkhede"
+    },
+    {
+      "label": "LinkedIn",
+      "value": "Vedaang Narkhede",
+      "href": "https://www.linkedin.com/in/vedaang-narkhede-470a9432a/"
+    }
+  ],
+  "education": [
+    {
+      "school": "Indian Institute of Information Technology, Vadodara",
+      "degree": "B.Tech in Computer Science and Engineering",
+      "period": "Aug 2023 – May 2027",
+      "detail": "Gandhinagar, Gujarat · CPI 8.35"
+    },
+    {
+      "school": "Indira National School",
+      "degree": "CBSE Class XII · Physics, Chemistry and Mathematics",
+      "period": "Apr 2022 – Mar 2023",
+      "detail": "Pune, Maharashtra · 95.8%"
+    },
+    {
+      "school": "Indira National School",
+      "degree": "CBSE Class X · Secondary",
+      "period": "Apr 2020 – Mar 2021",
+      "detail": "Pune, Maharashtra · 90.8%"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Languages",
+      "items": [
+        "Python",
+        "C",
+        "C++",
+        "Java",
+        "SQL",
+        "Solidity"
+      ]
+    },
+    {
+      "name": "Artificial Intelligence",
+      "items": [
+        "Machine Learning",
+        "Deep learning",
+        "Computer vision",
+        "PyTorch",
+        "ONNX Runtime"
+      ]
+    },
+    {
+      "name": "Language systems",
+      "items": [
+        "RAG",
+        "Agent workflows",
+        "LangChain",
+        "LangGraph",
+        "ChromaDB"
+      ]
+    },
+    {
+      "name": "Web & data",
+      "items": [
+        "MongoDB",
+        "SQL",
+        "Neon PostgreSQL",
+        "Next.js",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "name": "Systems",
+      "items": [
+        "Data Structures and Algorithms",
+        "Computer networks",
+        "Operating systems",
+        "Database Management System",
+        "Object Oriented Programming",
+        "LLVM",
+        "Flex & Bison"
+      ]
+    },
+    {
+      "name": "Developer tools",
+      "items": [
+        "Git",
+        "Github",
+        "Docker",
+        "Blender",
+        "CARLA",
+        "Obsidian",
+        "Atlassian"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "company": "HighScores.ai",
+      "role": "AI Engineer Intern",
+      "period": "Mar – Jun 2026",
+      "context": "HighScores.ai is a platform where students can take courses, give follow up quizes and even take full length or section wise adaptive learning tests. The platforms also allows teachers to create their own class, publish their own study material and monitor or give feedback to the students.",
+      "work": [
+        "Built an LLM parser for 50–100 page PDF and Word documents achieving a 90-95% accuracy. The team could convert a document in under a day, down from several days of manual hardwork.",
+        "Extended the old rule-based pipeline with eight new question types and support for more enhancements like word pointers, LaTeX and equation boxes."
+      ],
+      "url": "https://www.highscores.ai/"
+    },
+    {
+      "company": "Xelron",
+      "role": "AI Data Engineer Intern · Freelance",
+      "period": "Feb – Mar 2026",
+      "context": "Xelron is an artificial intelligence research and development studio that builds training data, reinforcement learning (RL) environments, and evaluation systems for frontier AI labs and enterprises.",
+      "work": [
+        "Wrote 30+ adversarial questions to test four production models, including two built for extended reasoning.",
+        "Worked through each solution step by step. The team used the questions and reference answers as training data."
+      ],
+      "url": "https://www.xelron.in/"
+    }
+  ],
+  "achievements": [
+    {
+      "title": "HackCrux finalist",
+      "period": "2026",
+      "detail": "Our team reached the final round at LNMIIT Jaipur with over 7500 participants in total."
+    },
+    {
+      "title": "Hack the Future winner",
+      "period": "2025",
+      "detail": "Our team won the 2025 hackathon at IIIT Vadodara, which drew around 120 participants."
+    },
+    {
+      "title": "Competitive Programing Rating",
+      "period": "2026",
+      "detail": "LeetCode Rating of 1617\nCodeChef Rating of 1284"
+    }
+  ]
+}

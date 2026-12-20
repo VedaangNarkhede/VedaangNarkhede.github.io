@@ -1,0 +1,320 @@
+{
+  "chapters": [
+    {
+      "title": "Trace the links from a starting note",
+      "body": "Start from a course index in Obsidian. The plugin walks outgoing resolved links breadth-first, remembers visited paths to handle cycles and stops at attachments. A depth of zero follows all reachable links. The selection dialog lets the author exclude notes and assets before upload.",
+      "result": "Selected notes and attachments",
+      "evidence": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/plugin/src/core/subgraph.ts#L10-L42",
+      "sample": "Course index.md\n  ├─ [[Chapter 1/Graphs]]\n  │     └─ ![[graph.png]]\n  └─ [[Chapter 2/Trees]]",
+      "caption": "Illustrative course vault. The review step controls what gets uploaded."
+    },
+    {
+      "title": "Send only the content the server needs",
+      "body": "The plugin authenticates with its API key created by the user so that notes are uploaded through this unique identifier to the owner account only and sends a manifest first. Notes are compared by vault, path and content hash. Attachments are compared by SHA-256 across the blob inventory. Editing a paragraph can therefore trigger a note upload while reusing an unchanged diagram.",
+      "result": "The server replies with needed note paths and missing attachment hashes.",
+      "evidence": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/sync/manifest/route.ts",
+      "sample": "Changed note path    request note text\nMissing blob hash    request attachment\nKnown blob hash      reuse stored blob",
+      "caption": "Manifest exchange · schematic of the sync route."
+    },
+    {
+      "title": "Rebuild a readable vault in the browser",
+      "body": "Neon PostgreSQL stores accounts, vault ownership, grants, note paths, encrypted Markdown, outgoing note links and attachment references through Prisma. Cloudinary holds uploaded file bytes. The viewer uses the stored relationships to navigate between notes and resolve embedded media.\n\nThe browser's rendered handles obsidian like rendering with support of markdown, html, latex and certain obsidian tags.",
+      "result": "The server encrypts note bodies with AES-256-GCM and decrypts them for the reader.",
+      "evidence": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/prisma/schema.prisma"
+    },
+    {
+      "title": "Give each reader their own chapter list",
+      "body": "Keep the notes vault private and grant a reader access by email. The owner can select individual notes or select a folder’s current notes together. The grant stores exact note paths. The dashboard filters its list, and the note page checks the requested path before displaying it.",
+      "result": "A reader can open Chapter 1 while Chapter 2 stays outside their grant.",
+      "sample": "Reader A    Chapter 1/Graphs.md\nReader B    Chapter 1/Graphs.md\n            Chapter 2/Trees.md",
+      "caption": "Illustrative grants for two readers of the same private vault.",
+      "evidence": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/dashboard/%5BvaultId%5D/note/%5B...path%5D/page.tsx"
+    },
+    {
+      "title": "Unlock the next chapter",
+      "body": "When a reader needs access to more material, the owner edits that reader’s existing grant and adds the new paths. The same vault URL and uploaded files continue to work. Removing the grant withdraws that reader’s invitation.",
+      "result": "This supports manually managed course or subscription tiers. Payment collection and subscription renewal are external to this workflow.",
+      "evidence": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/vaults/%5Bid%5D/grants/%5BgrantId%5D/route.ts"
+    },
+    {
+      "title": "Remove a note, folder or hosted vault",
+      "body": "The owner can delete hosted material at three levels. Deleting a note removes its relationships. The cleanup code counts remaining references to each attachment and requests deletion from Cloudinary when none remain.",
+      "result": "Shared diagrams survive while another note references them. Cloud deletion errors are logged, so the success response alone cannot confirm complete media erasure.",
+      "evidence": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/notes/%5Bid%5D/route.ts"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "note",
+      "label": "Starting note",
+      "x": 130,
+      "y": 128,
+      "chapter": 0,
+      "kind": "input",
+      "detail": "The selected note anchors the part of the vault the user wants to share.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/plugin/src/main.ts"
+    },
+    {
+      "id": "links",
+      "label": "Traverse links",
+      "x": 337,
+      "y": 128,
+      "chapter": 0,
+      "kind": "process",
+      "detail": "Traversal discovers linked notes and attached files from the starting note.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/plugin/src/core/subgraph.ts"
+    },
+    {
+      "id": "selection",
+      "label": "Selected files",
+      "x": 540,
+      "y": 128,
+      "chapter": 0,
+      "kind": "process",
+      "detail": "A selection dialog lets the user narrow the discovered set before syncing.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/plugin/src/modals/SelectionModal.ts"
+    },
+    {
+      "id": "manifest",
+      "label": "Sync manifest",
+      "x": 538,
+      "y": 223,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "The plugin sends paths and SHA-256 hashes before sending file contents.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/plugin/src/main.ts"
+    },
+    {
+      "id": "paths",
+      "label": "Note paths",
+      "x": 330,
+      "y": 221,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "Note paths identify records within the vault so the server can request changed notes.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/sync/manifest/route.ts"
+    },
+    {
+      "id": "blobs",
+      "label": "Blob hashes",
+      "x": 330,
+      "y": 286,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "The server checks attachment hashes to find files it already stores.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/sync/manifest/route.ts"
+    },
+    {
+      "id": "upload",
+      "label": "Upload changes",
+      "x": 130,
+      "y": 285,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "The client sends requested note text and missing attachment contents.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/sync/upload/route.ts"
+    },
+    {
+      "id": "store",
+      "label": "Vault storage",
+      "x": 130,
+      "y": 401,
+      "chapter": 2,
+      "kind": "process",
+      "detail": "The service retains notes, attachments and relationships needed to reconstruct a shared workspace.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/prisma/schema.prisma"
+    },
+    {
+      "id": "viewer",
+      "label": "Markdown viewer",
+      "x": 331,
+      "y": 400,
+      "chapter": 2,
+      "kind": "output",
+      "detail": "The web workspace renders Markdown notes and resolves their links and attachments.",
+      "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/components/markdown/MarkdownViewer.tsx"
+    }
+  ],
+  "edges": [
+    [
+      "note",
+      "links"
+    ],
+    [
+      "links",
+      "selection"
+    ],
+    [
+      "selection",
+      "manifest"
+    ],
+    [
+      "manifest",
+      "paths",
+      {
+        "into": "east"
+      }
+    ],
+    [
+      "manifest",
+      "blobs",
+      {
+        "into": "east",
+        "out": "south"
+      }
+    ],
+    [
+      "paths",
+      "upload",
+      {
+        "into": "north"
+      }
+    ],
+    [
+      "blobs",
+      "upload"
+    ],
+    [
+      "upload",
+      "store"
+    ],
+    [
+      "store",
+      "viewer"
+    ]
+  ],
+  "diagramParts": [
+    {
+      "id": "sync",
+      "title": "From vault to web",
+      "start": 0
+    },
+    {
+      "id": "sharing",
+      "title": "Reader access and ownership",
+      "start": 3,
+      "nodes": [
+        {
+          "id": "vault",
+          "label": "Private vault",
+          "x": 110,
+          "y": 90,
+          "chapter": 0,
+          "kind": "input",
+          "detail": "A private vault can be shared with named readers. Making the vault public enables broader access.",
+          "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/lib/auth.ts"
+        },
+        {
+          "id": "scope",
+          "label": "Select paths",
+          "x": 325,
+          "y": 90,
+          "chapter": 0,
+          "kind": "process",
+          "detail": "Folder checkboxes toggle the paths of the notes currently grouped under that folder.",
+          "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/components/vault/ShareVaultModal.tsx"
+        },
+        {
+          "id": "grant",
+          "label": "Email grant",
+          "x": 545,
+          "y": 90,
+          "chapter": 0,
+          "kind": "process",
+          "detail": "A grant pairs a vault and reader email with all-note access or a list of paths.",
+          "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/vaults/%5Bid%5D/grants/route.ts"
+        },
+        {
+          "id": "edit",
+          "label": "Edit grant",
+          "x": 325,
+          "y": 245,
+          "chapter": 1,
+          "kind": "process",
+          "detail": "PATCH changes an existing grant; DELETE removes it.",
+          "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/vaults/%5Bid%5D/grants/%5BgrantId%5D/route.ts"
+        },
+        {
+          "id": "view",
+          "label": "Reader check",
+          "x": 545,
+          "y": 245,
+          "chapter": 1,
+          "kind": "output",
+          "detail": "The server checks vault access and whether the requested note is in the permitted list.",
+          "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/dashboard/%5BvaultId%5D/note/%5B...path%5D/page.tsx"
+        },
+        {
+          "id": "remove",
+          "label": "Owner deletion",
+          "x": 110,
+          "y": 325,
+          "chapter": 2,
+          "kind": "process",
+          "detail": "The server checks ownership before deleting the hosted note and its relationships.",
+          "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/notes/%5Bid%5D/route.ts"
+        },
+        {
+          "id": "cleanup",
+          "label": "Orphan cleanup",
+          "x": 324,
+          "y": 326,
+          "chapter": 2,
+          "kind": "output",
+          "detail": "Only unreferenced attachments are candidates for deletion from the database and Cloudinary.",
+          "source": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/app/api/notes/%5Bid%5D/route.ts"
+        }
+      ],
+      "edges": [
+        [
+          "vault",
+          "scope"
+        ],
+        [
+          "scope",
+          "grant"
+        ],
+        [
+          "grant",
+          "view"
+        ],
+        [
+          "edit",
+          "view"
+        ],
+        [
+          "vault",
+          "remove"
+        ],
+        [
+          "remove",
+          "cleanup"
+        ]
+      ]
+    }
+  ],
+  "liveUrl": "https://obsidian-rooms.vercel.app/",
+  "research": {
+    "intro": "Obsidian Rooms connects a local-first writing workflow to a hosted reader. An author chooses which connected material to publish, then manages access independently of uploading it.",
+    "findings": [
+      {
+        "title": "Notes and drawings take different paths",
+        "text": "The scanner treats .md paths as notes, including Markdown-based Excalidraw documents. Other resolved files, including images and standalone drawing files, take the attachment path. Cloudinary stores the uploaded bytes and PostgreSQL stores their hash, URL and note associations.",
+        "url": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/lib/cloudinary.ts",
+        "label": "Inspect attachment storage"
+      },
+      {
+        "title": "What revocation controls",
+        "text": "A path grant controls future access to hosted note pages. The application uses a server-held encryption key, and Cloudinary supplies delivery URLs for assets. Revoking a grant cannot retract a copy a reader already downloaded.",
+        "url": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/lib/encryption.ts",
+        "label": "Inspect note encryption"
+      },
+      {
+        "title": "Adding a lesson after sharing a folder",
+        "text": "Because the grant records exact paths, a newly uploaded lesson can be added explicitly to existing grants. This lets an author release new material reader by reader.",
+        "url": "https://github.com/VedaangNarkhede/Obsidian-rooms/blob/main/web/src/components/vault/ShareVaultModal.tsx",
+        "label": "Inspect the sharing interface"
+      }
+    ]
+  }
+}

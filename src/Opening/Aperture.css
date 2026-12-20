@@ -1,0 +1,105 @@
+.whiteout-opening {
+  position:fixed;
+  inset:0;
+  z-index:40;
+  isolation:isolate;
+  overflow:hidden;
+  color:#173c57;
+  background:#d3e3ec;
+  font-family:Aptos,"Segoe UI",sans-serif;
+}
+.whiteout-opening *, .whiteout-opening *::before, .whiteout-opening *::after {box-sizing:border-box}
+.whiteout-opening [hidden] {display:none}
+.polar-loader {
+  --cell:clamp(24px,4.6vmin,45px);
+  --grid-line:rgb(37 99 119 / 22%);
+  --grid-point:rgb(25 98 118 / 48%);
+  --signal:rgb(244 255 255 / 96%);
+  --bits:rgb(38 92 106 / 58%);
+  --dial-shadow:rgb(28 83 99 / 15%);
+  position:absolute;
+  z-index:4;
+  inset:0;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 37% 34%,rgb(242 253 253 / 81%),transparent 60%),
+    radial-gradient(ellipse at center,#bbd8de 0%,#c6dce1 48%,#99b8c4);
+  transition:opacity .28s ease,visibility 0s .28s;
+}
+[data-theme=dark] .polar-loader {
+  --grid-line:rgb(107 192 213 / 21%);
+  --grid-point:rgb(144 226 234 / 53%);
+  --signal:rgb(132 240 255 / 92%);
+  --bits:rgb(155 224 236 / 55%);
+  --dial-shadow:rgb(2 11 25 / 44%);
+  background:
+    radial-gradient(ellipse at 35% 30%,rgb(37 89 108 / 53%),transparent 60%),
+    radial-gradient(ellipse at center,#163446 0%,#0d1d31 56%,#081423);
+}
+.polar-matrix,.polar-sweep {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.polar-matrix {
+  background-image:
+    radial-gradient(circle at 1px 1px,var(--grid-point) 1.2px,transparent 1.6px),
+    linear-gradient(to right,var(--grid-line) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--grid-line) 1px,transparent 1px);
+  background-position:center;
+  background-size:var(--cell) var(--cell);
+  mask-image:radial-gradient(ellipse at center,transparent 4%,#000 39%,rgb(0 0 0 / 75%) 100%);
+}
+.polar-sweep {
+  overflow:hidden;
+  mask-image:linear-gradient(to right,#000 1px,transparent 1px),linear-gradient(to bottom,#000 1px,transparent 1px);
+  mask-position:center;
+  mask-size:var(--cell) var(--cell);
+}
+.polar-sweep::after {
+  content:"";
+  position:absolute;
+  left:50%; top:50%;
+  width:125vmax; aspect-ratio:1;
+  background:radial-gradient(closest-side,transparent 69%,var(--signal) 78%,transparent 87%);
+  animation:polar-scan 8.4s cubic-bezier(.25,.52,.55,.95) -1.2s infinite;
+}
+.polar-bits {
+  position:absolute;
+  color:var(--bits);
+  font:500 clamp(8px,.8vw,11px)/1 Consolas,"Courier New",monospace;
+  letter-spacing:.14em;
+}
+@keyframes polar-scan {
+  0% {opacity:0; transform:translate(-50%,-50%) scale(1.25)}
+  13% {opacity:1}
+  78% {opacity:.85}
+  100% {opacity:0; transform:translate(-50%,-50%) scale(.12)}
+}
+.whiteout-opening:not([data-step=loading]) .polar-loader {opacity:0; visibility:hidden; pointer-events:none}
+.polar-dial {
+  position:relative;
+  width:clamp(110px,min(40svh,34vw),250px);
+  aspect-ratio:1;
+  background:radial-gradient(circle,var(--dial-shadow) 10%,#99cecf45 42%,transparent 68%);
+}
+.polar-band {
+  position:absolute; inset:0;
+  background:center / contain no-repeat;
+  animation:polar-turn 12s linear infinite;
+}
+.polar-band:nth-child(1) {background-image:url('./Art/Ring0.webp')}
+.polar-band:nth-child(2) {background-image:url('./Art/Ring1.webp'); animation-direction:reverse; animation-duration:9.4s}
+.polar-band:nth-child(3) {background-image:url('./Art/Ring2.webp'); animation-duration:10.6s}
+.polar-band:nth-child(4) {background-image:url('./Art/Ring3.webp'); animation-direction:reverse; animation-duration:7.6s}
+@keyframes polar-turn {to{transform:rotate(1turn)}}
+.whiteout-opening:not([data-step=loading]) .polar-band,
+.whiteout-opening:not([data-step=loading]) .polar-sweep::after,
+.whiteout-opening[data-paused] .polar-sweep::after {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce) {
+  .polar-loader {transition:none}
+  .whiteout-opening .polar-band,.polar-sweep::after {animation:none}
+  .polar-sweep::after {transform:translate(-50%,-50%) scale(.75); opacity:.45}
+}

@@ -1,0 +1,63 @@
+.pass-scene,.pass-photo,.pass-photo img,.pass-canvas,.pass-rime,.pass-snow {position:absolute; inset:0; width:100%; height:100%}
+.pass-scene {overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 54% 48%,#edf4f7,#b5cddc 58%,#7698b1)}
+.pass-photo img {object-fit:cover; object-position:58% 58%; color:transparent}
+[data-theme=dark] .pass-photo img {filter:brightness(.66) saturate(.9)}
+.pass-canvas {opacity:0}
+[data-relief=true] .pass-canvas {opacity:1}
+.pass-rime {z-index:2; display:none}
+[data-step=reveal] .pass-rime {display:block}
+.pass-snow {overflow:hidden; opacity:0}
+[data-step=reveal] .pass-snow {animation:snow-enter 3s ease both}
+[data-step=ready] .pass-snow {opacity:1}
+.pass-snow i {
+  position:absolute;
+  inset:calc(-1 * var(--tile-height)) 0 0 calc(-1 * var(--tile-width));
+  background-image:url('./Art/Snow.webp');
+  background-size:var(--tile-width) var(--tile-height);
+  animation:pass-wind var(--travel-time) linear infinite paused;
+}
+[data-theme=dark] .pass-snow i {background-image:url('./Art/MoonSnow.webp')}
+.pass-snow i:first-child {--tile-width:290px; --tile-height:208px; --travel-time:24s; opacity:.31}
+.pass-snow i:last-child {--tile-width:550px; --tile-height:396px; --travel-time:17s; opacity:.46; background-position:73px 110px; animation-delay:-8s}
+.whiteout-opening:not([data-step=loading]) .pass-snow i {animation-play-state:running}
+.whiteout-opening[data-paused] :is(.polar-band,.pass-snow i) {animation-play-state:paused}
+@keyframes pass-wind {to{transform:translate3d(var(--tile-width),var(--tile-height),0)}}
+@keyframes snow-enter {from{opacity:0}to{opacity:1}}
+.pass-title {
+  position:absolute; z-index:3; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:0 1.2rem 5svh; text-align:center;
+  text-shadow:0 0 26px #f4f9fe,0 0 39px #e7eef7;
+}
+.pass-title h1 {margin:0; color:inherit; font:540 clamp(2.55rem,7vw,6.8rem)/.98 Aptos,"Segoe UI",sans-serif; letter-spacing:-.075em; text-wrap:balance}
+.pass-title small {margin:0 0 .95rem; color:#284d66; font:600 .72rem/1.4 Consolas,monospace; letter-spacing:.18em; text-transform:uppercase}
+[data-theme=dark] .pass-title,[data-theme=dark] .pass-title small {color:#f3fbff; text-shadow:0 2px 23px #061b39,0 3px 36px #07294d}
+[data-step=loading] .pass-title {visibility:hidden}
+[data-step=reveal] .pass-title {animation:pass-signature 6.2s ease both}
+@keyframes pass-signature {0%,54%{opacity:0; transform:translateY(8px)}91%,100%{opacity:1; transform:none}}
+.pass-enter {
+  appearance:none; color:#0c3149; cursor:pointer; border:1px solid #f4fbffd9; border-radius:999px;
+  background:linear-gradient(155deg,#f9fcffaa,#bed8e866 62%,#b3cfe299);
+  box-shadow:inset 0 1px 0 #ffffffe0,inset 0 -1px 4px #6e9cb542,0 4px 16px #153e6452;
+  backdrop-filter:blur(7px) saturate(1.24); font:650 .94rem/1.45 Aptos,"Segoe UI",sans-serif;
+  min-height:44px; padding:.65rem 1.55rem; margin-top:clamp(1rem,2vw,1.5rem);
+}
+[data-theme=dark] .pass-enter {border-color:#b2d7e5a8; color:#f4fbff; background:linear-gradient(155deg,#91aec780,#22496fc9 68%,#86bdde85)}
+.pass-enter:hover {border-color:white}
+.pass-enter:focus-visible {outline:3px solid currentColor; outline-offset:4px}
+.pass-enter:disabled {visibility:hidden}
+[data-step=flight] .pass-title,[data-step=arrived] .pass-title {opacity:0; transition:opacity .28s ease}
+[data-step=flight] .pass-snow {animation:pass-gust 2.16s linear both}
+@keyframes pass-gust {0%,34%{opacity:1}85%,100%{opacity:0}}
+.whiteout-opening:not([data-relief])[data-step=flight] .pass-photo {animation:pass-dive 2.16s ease-in both}
+@keyframes pass-dive {to{transform:scale(1.55)}}
+.whiteout-opening:not([data-relief])[data-step=flight]::after,.whiteout-opening[data-step=arrived]::after {
+  content:""; position:absolute; z-index:4; inset:0; background:white; pointer-events:none;
+}
+.whiteout-opening:not([data-relief])[data-step=flight]::after {animation:pass-cover 2.16s ease-in-out both}
+@keyframes pass-cover {0%,25%{opacity:0}98%,100%{opacity:1}}
+.whiteout-opening[data-paused] :is(.pass-title,.pass-snow,.pass-photo),
+.whiteout-opening[data-paused]::after {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce) {
+  .polar-loader,.pass-title {transition:none}
+  .whiteout-opening .polar-band,.whiteout-opening .pass-snow i,.whiteout-opening .pass-snow {animation:none}
+}

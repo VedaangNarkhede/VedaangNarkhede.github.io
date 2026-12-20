@@ -1,0 +1,84 @@
+{
+  "chapters": [
+    {
+      "title": "Create content in the dashboard",
+      "body": "I contributed to the festival and alumni administration workflows, as well as student-facing pages for committees, events, notices, and the gallery. Festival records capture the committee, festival name, year, and related media.",
+      "result": "Organizers have forms for updating student activity content."
+    },
+    {
+      "title": "Persist records by content type",
+      "body": "Next.js route handlers receive updates. Mongoose models keep festivals, events, alumni profiles, notices, and other content in distinct collections.",
+      "result": "Public pages can fetch the relevant content without tying it to the editor UI."
+    },
+    {
+      "title": "Browse events and festival editions",
+      "body": "The events view reads the event API and displays updates. Festival pages use the festival and year in the route so different editions can be browsed separately.",
+      "result": "Students can find recent announcements and revisit past editions."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step-1",
+      "label": "Organizer",
+      "kind": "input",
+      "x": 135,
+      "y": 78,
+      "chapter": 0,
+      "detail": "An organizer enters a festival, notice, event, or alumni update."
+    },
+    {
+      "id": "step-2",
+      "label": "Admin form",
+      "kind": "process",
+      "x": 510,
+      "y": 78,
+      "chapter": 0,
+      "detail": "The dashboard gathers structured fields and sends entries to the matching API route."
+    },
+    {
+      "id": "step-3",
+      "label": "API routes",
+      "kind": "process",
+      "x": 510,
+      "y": 244,
+      "chapter": 1,
+      "detail": "Individual handlers connect the content forms to their MongoDB model."
+    },
+    {
+      "id": "step-4",
+      "label": "MongoDB models",
+      "kind": "process",
+      "x": 135,
+      "y": 244,
+      "chapter": 1,
+      "detail": "Separate models represent institute activities, people, and media references."
+    },
+    {
+      "id": "step-5",
+      "label": "Student portal",
+      "kind": "output",
+      "x": 135,
+      "y": 416,
+      "chapter": 2,
+      "detail": "Navigation brings events, committees, notices, festivals, alumni, and galleries into a single site."
+    }
+  ],
+  "edges": [
+    [
+      "step-1",
+      "step-2"
+    ],
+    [
+      "step-2",
+      "step-3"
+    ],
+    [
+      "step-3",
+      "step-4"
+    ],
+    [
+      "step-4",
+      "step-5"
+    ]
+  ]
+}

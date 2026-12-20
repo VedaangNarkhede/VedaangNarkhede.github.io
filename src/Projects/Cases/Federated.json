@@ -1,0 +1,92 @@
+{
+  "chapters": [
+    {
+      "title": "Build a window of recent traffic",
+      "body": "The data utilities prepare lagged features, a time-series representation, and cyclical time features. The dataset documentation describes cellular control-channel measurements from the SUPERCOM project.",
+      "result": "Model inputs capture past traffic and time-of-day context.",
+      "evidence": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting/blob/main/ml/utils/data_utils.py"
+    },
+    {
+      "title": "Combine updates on the server",
+      "body": "The server coordinates client training and passes results to an aggregation strategy. The strategy module includes simple mean, median, FedAvg, FedNova, and adaptive variants.",
+      "result": "The aggregation choice is configurable independently of the temporal model.",
+      "evidence": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting/blob/main/ml/fl/server/aggregation/aggregate.py"
+    },
+    {
+      "title": "Compare predictions by area",
+      "body": "A preparation script aligns prediction rows with the tail of each area’s test data. It exports side-by-side values for downlink, uplink, user counts, and resource blocks. Following which data analysis can take place, though use of different graphs, charts etc.",
+      "result": "The dashboard gives a way to inspect forecasts against observed series.",
+      "evidence": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting/blob/main/prepare_data.py"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step-1",
+      "label": "Traffic samples",
+      "kind": "input",
+      "x": 231,
+      "y": 131,
+      "chapter": 0,
+      "detail": "The dataset contains cellular traffic measurements such as uplink and downlink utilization.",
+      "source": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting/blob/main/ml/utils/data_utils.py"
+    },
+    {
+      "id": "step-2",
+      "label": "Windowed data",
+      "kind": "process",
+      "x": 424,
+      "y": 131,
+      "chapter": 0,
+      "detail": "Lag features and sliding windows turn sequential observations into model inputs.",
+      "source": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting/blob/main/ml/utils/data_utils.py"
+    },
+    {
+      "id": "step-3",
+      "label": "Local training",
+      "kind": "process",
+      "x": 425,
+      "y": 243,
+      "chapter": 1,
+      "detail": "Clients fit individual copies of the shared model on their local data.",
+      "source": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting/blob/main/ml/fl/server/aggregation/aggregate.py"
+    },
+    {
+      "id": "step-4",
+      "label": "Aggregation",
+      "kind": "process",
+      "x": 232,
+      "y": 243,
+      "chapter": 1,
+      "detail": "The server combines returned model parameters using the chosen strategy.",
+      "source": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting/blob/main/ml/fl/server/aggregation/aggregate.py"
+    },
+    {
+      "id": "step-5",
+      "label": "Dashboard data",
+      "kind": "output",
+      "x": 233,
+      "y": 341,
+      "chapter": 2,
+      "detail": "A merged CSV stores observed and predicted values for each supported area.",
+      "source": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting/blob/main/prepare_data.py"
+    }
+  ],
+  "edges": [
+    [
+      "step-1",
+      "step-2"
+    ],
+    [
+      "step-2",
+      "step-3"
+    ],
+    [
+      "step-3",
+      "step-4"
+    ],
+    [
+      "step-4",
+      "step-5"
+    ]
+  ]
+}

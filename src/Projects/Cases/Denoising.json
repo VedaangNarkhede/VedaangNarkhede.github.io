@@ -1,0 +1,204 @@
+{
+  "chapters": [
+    {
+      "title": "Create paired training examples",
+      "body": "The notebook loads 4,744 Waterloo images. Each training example is a randomly cropped 40 × 40 grayscale patch. The loader synthesizes Gaussian noise at σ = 25 on the 8-bit scale and returns the noisy input alongside the clean target.",
+      "result": "Training pairs are produced on demand from clean photographs.",
+      "evidence": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "title": "Predict the noise and subtract it",
+      "body": "The head lifts grayscale pixels into 64 feature channels. With nb set to 17, the body loop builds 15 convolution-plus-residual units. Each residual block adds its input to the result of two convolutions. The final convolution predicts a one-channel residual, which the forward pass subtracts from the noisy input.",
+      "result": "The saved notebook counts 1,668,865 trainable parameters.",
+      "evidence": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb",
+      "sample": "Estimated clean image = noisy image − predicted noise",
+      "caption": "Residual subtraction in the notebook’s forward pass."
+    },
+    {
+      "title": "Train and select a checkpoint",
+      "body": "The recorded setup uses Adam with an initial learning rate of 0.001 and L2 reconstruction loss against clean patches. Validation on BSD68 determines when to save the best model by PSNR.",
+      "result": "Best recorded BSD68 validation PSNR was 28.64 dB. BSD68 helped select the checkpoint.",
+      "evidence": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "title": "Compare restored images with their clean targets",
+      "body": "After loading the selected checkpoint, the notebook adds synthetic noise to grayscale benchmark images and compares the outputs to clean references using PSNR and SSIM. The saved BSD68 figure includes noisy images, denoised images, clean references, and maps of the injected noise.",
+      "result": "At σ = 25, the saved run reports **29.74 dB PSNR and 0.8403 SSIM on Set12**, and **29.65 dB and 0.8095 on Kodak24**.",
+      "evidence": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb",
+      "image": "DrnetResults.webp",
+      "imageSize": [
+        1589,
+        1555
+      ],
+      "caption": "Repository results on BSD68. Open the figure to compare noisy input, denoised output, clean reference, and injected noise."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "clean",
+      "label": "Clean patch",
+      "kind": "input",
+      "x": 130,
+      "y": 90,
+      "chapter": 0,
+      "detail": "Select a 40 × 40 grayscale training patch from the Waterloo images.",
+      "source": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "id": "noise",
+      "label": "Gaussian noise",
+      "kind": "process",
+      "x": 340,
+      "y": 90,
+      "chapter": 0,
+      "detail": "Add synthetic Gaussian noise at σ = 25 before feeding the patch to the network.",
+      "source": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "id": "features",
+      "label": "Residual blocks",
+      "kind": "process",
+      "x": 540,
+      "y": 90,
+      "chapter": 1,
+      "detail": "Map to 64 channels and run 15 body groups, each containing a two-convolution residual block.",
+      "source": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "id": "estimate",
+      "label": "Predicted noise",
+      "kind": "process",
+      "x": 540,
+      "y": 254,
+      "chapter": 1,
+      "detail": "The last convolution returns a single-channel noise estimate.",
+      "source": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "id": "subtract",
+      "label": "Subtract noise",
+      "kind": "process",
+      "x": 340,
+      "y": 254,
+      "chapter": 1,
+      "detail": "Subtract the learned residual from the original noisy tensor.",
+      "source": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "id": "restore",
+      "label": "Restored image",
+      "kind": "output",
+      "x": 340,
+      "y": 399,
+      "chapter": 1,
+      "detail": "The model returns reconstructed grayscale pixels.",
+      "source": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "id": "checkpoint",
+      "label": "Select checkpoint",
+      "kind": "decision",
+      "x": 130,
+      "y": 399,
+      "chapter": 2,
+      "detail": "Keep the trained weights with the highest BSD68 validation PSNR.",
+      "source": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    },
+    {
+      "id": "scores",
+      "label": "PSNR and SSIM",
+      "kind": "output",
+      "x": 540,
+      "y": 399,
+      "chapter": 3,
+      "detail": "The testing routine scores restored images against clean references on BSD68, Set12, and Kodak24.",
+      "source": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb"
+    }
+  ],
+  "edges": [
+    [
+      "clean",
+      "noise"
+    ],
+    [
+      "noise",
+      "features"
+    ],
+    [
+      "features",
+      "estimate"
+    ],
+    [
+      "noise",
+      "subtract"
+    ],
+    [
+      "estimate",
+      "subtract"
+    ],
+    [
+      "subtract",
+      "restore"
+    ],
+    [
+      "restore",
+      "checkpoint"
+    ],
+    [
+      "restore",
+      "scores"
+    ]
+  ],
+  "research": {
+    "intro": "A team implementation inspired by the 2021 DRNet paper by Jiahong Zhang and colleagues. This case study follows the repository’s grayscale Gaussian-denoising experiment.",
+    "datasets": [
+      {
+        "name": "Waterloo Exploration Database",
+        "file": "waterloo/",
+        "usage": "Training source. The notebook samples grayscale patches from the clean originals and generates the noisy member of each pair on demand.",
+        "url": "https://kedema.org/project/exploration/index.html",
+        "sourceLabel": "Waterloo dataset page",
+        "rows": "4,744 training images"
+      },
+      {
+        "name": "BSD68",
+        "file": "testsets/BSD68/",
+        "usage": "Validation and checkpoint selection. The notebook also reports a later pass on BSD68. It remains the same benchmark used to choose model weights.",
+        "url": "https://github.com/cszn/DnCNN/tree/master/testsets/BSD68",
+        "sourceLabel": "Browse the benchmark files",
+        "rows": "68 images"
+      },
+      {
+        "name": "Set12",
+        "file": "testsets/Set12/",
+        "usage": "Benchmark evaluated after loading the selected checkpoint. Mean PSNR was 29.74 dB and mean SSIM was 0.8403 at σ = 25.",
+        "url": "https://github.com/cszn/DnCNN/tree/master/testsets/Set12",
+        "sourceLabel": "Browse Set12 benchmark files",
+        "rows": "12 images"
+      },
+      {
+        "name": "Kodak24",
+        "file": "testsets/Kodak24/",
+        "usage": "Benchmark evaluated in grayscale after checkpoint selection. Mean PSNR was 29.65 dB and mean SSIM was 0.8095 at σ = 25.",
+        "url": "https://r0k.us/graphics/kodak/",
+        "sourceLabel": "Kodak Lossless True Color Image Suite",
+        "rows": "24 images"
+      }
+    ],
+    "dataNote": "Dataset links identify the published benchmarks. Exact local dataset copies were not verified.",
+    "findings": [
+      {
+        "title": "Architecture in the reproduction",
+        "text": "The notebook implements two-convolution residual blocks. The original paper describes dilated-convolution residual blocks. The saved results belong to the notebook implementation.",
+        "url": "https://doi.org/10.1109/ACCESS.2021.3084951",
+        "label": "Read the original DRNet paper"
+      },
+      {
+        "title": "Recorded evaluation scope",
+        "text": "These are saved notebook results for grayscale Gaussian noise at σ = 25. The reviewed run contains no comparable real-camera-noise result.",
+        "url": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising/blob/0c6652b0166a4e0afced4f30e3ef281b41ea700e/DRnet.ipynb",
+        "label": "Inspect the recorded test results"
+      }
+    ]
+  }
+}

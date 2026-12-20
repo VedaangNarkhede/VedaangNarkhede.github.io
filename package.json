@@ -1,0 +1,17 @@
+{
+  "name": "vedaang-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config ViteConfig.js",
+    "build": "vite build --config ViteConfig.js",
+    "preview": "vite preview --config ViteConfig.js"
+  },
+  "devDependencies": {
+    "vite": "8.3.4"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

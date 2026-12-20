@@ -1,0 +1,651 @@
+{
+  "research": {
+    "intro": "The implementation details below come from the source, the six original CSVs and the saved search index.",
+    "sections": [
+      {
+        "kind": "datasets",
+        "title": "Dataset sources",
+        "items": [
+          {
+            "name": "Disease and Symptoms Dataset",
+            "file": "DiseaseAndSymptoms.csv · Disease precaution.csv",
+            "rows": "4,920 symptom rows · 41 precaution rows",
+            "usage": "Each symptom row lists one condition with a varying set of symptoms. The loader combines repeated rows under 41 condition names and adds the precautions supplied in the companion file.",
+            "url": "https://www.kaggle.com/datasets/choongqianzheng/disease-and-symptoms-dataset",
+            "sourceLabel": "View both files on Kaggle"
+          },
+          {
+            "name": "Symptom2Disease",
+            "file": "Symptom2Disease.csv",
+            "rows": 1200,
+            "usage": "Patient-style descriptions cover 24 labels. The loader keeps the first narrative for each label as a description in its search document.",
+            "url": "https://www.kaggle.com/datasets/niyarrbarman/symptom2disease",
+            "sourceLabel": "View Symptom2Disease on Kaggle"
+          },
+          {
+            "name": "Disease-Symptom Dataset",
+            "file": "Disease and symptoms dataset.csv",
+            "rows": 246945,
+            "usage": "This matrix has 773 normalized condition labels in its first column. The prototype reads the last column as its label. That column is a symptom flag containing only zeroes, so these rows collapse into a single incorrectly named document.",
+            "url": "https://www.kaggle.com/datasets/dhivyeshrk/diseases-and-symptoms-dataset",
+            "sourceLabel": "View the original dataset on Kaggle"
+          },
+          {
+            "name": "SymbiPredict 2022",
+            "file": "symbipredict_2022.csv",
+            "rows": 4961,
+            "usage": "The loader reads 132 binary symptom columns and the final prognosis label. It merges active symptom names into records for 41 normalized conditions.",
+            "url": "https://data.mendeley.com/datasets/dv5z3v2xyd/1",
+            "sourceLabel": "Jay Tucker’s SymbiPredict dataset on Mendeley Data"
+          },
+          {
+            "name": "Additional disease precautions",
+            "file": "diseases_with_precautions.csv",
+            "rows": 1500,
+            "usage": "The loader expects an uppercase Disease header and skips all 1,500 rows in this lowercase-header file. Our project references the same Kaggle collection as d1, but its public archive contains a different, 41-row precautions file. The publisher of this local version is unconfirmed.",
+            "url": "https://www.kaggle.com/datasets/choongqianzheng/disease-and-symptoms-dataset",
+            "sourceLabel": "View Kaggle collection"
+          }
+        ]
+      }
+    ]
+  },
+  "chapters": [
+    {
+      "title": "One case, three ways to start",
+      "body": "A patient can type a complaint as text which can be even in messy language or grammer, or the patient can record his/her audio(noise may be included), and the patient can even upload either handwritten images or a pdf of images or a pdf consisting of his reports. The Next.js intake route passes the text or attachment to FastAPI. The Python handler checks the file extension and selects the appropriate reader.",
+      "result": "One intake endpoint accepts **text**, **audio**, **images** and **PDFs**.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/api.py#L53-L88"
+    },
+    {
+      "title": "Give every format a transcript",
+      "body": "For a PDF, PyMuPDF renders each page at 300 dpi and **MinerU2.5 - 1.2B** reads it, where as for images it directly reads it. For audio, **faster-whisper model** transcribes the recording and joins its segments. Typed text queries/description of condition enter the same text-cleaning step directly.",
+      "result": "The pipeline retains the original transcript alongside its cleaned version.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/pipeline.py#L41-L71"
+    },
+    {
+      "title": "Recover the complaint and its timing",
+      "body": "The text cleaner strips fillers and normalizes spacing. Keyword lists and phrase patterns turn everyday wording into symptom and body-part fields. A second pass separates onset from duration. In “it started yesterday and lasted 3 hours”, the two clues populate separate fields.",
+      "result": "A symptom can travel downstream with both its timing and the patient's own phrasing extracted from the cleaned text.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/ner_module.py#L233-L282"
+    },
+    {
+      "title": "Explain the urgency label",
+      "sample": "Input   “I have had a mild headache for 2 days.”\n\nsymptoms   [\"headache\"]\nseverity   \"mild\"\nduration   \"2 days\"\nrule       \"Single symptom reported\"\noutput     \"MEDIUM\"",
+      "caption": "Fictional input replayed through the original Python modules using the keyword fallback. Selected output fields, shown in processing order.",
+      "body": "The feature builder combines the entity and time fields into one record. The urgency module checks recognized symptoms, severity words and selected combinations, then returns HIGH, MEDIUM or LOW with its reasons. These rules and their confidence values are set in Python.",
+      "result": "A reviewer can inspect which rule fired. The scores have no reported clinical calibration.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/urgency_module.py#L30-L106"
+    },
+    {
+      "title": "Write the note from structured fields",
+      "body": "The summary function first creates JSON containing symptoms, timing, severity, body parts, concerns and the rule result. It sends that JSON to **Qwen2.5-32B-Instruct** through Hugging Face with a request for a short encounter note. The cleaned-text argument never enters the model prompt.",
+      "result": "The response keeps the structured fields even if the model call fails and the note is unavailable.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/summary_module.py#L50-L124"
+    },
+    {
+      "title": "Save the case, then request retrieval",
+      "body": "The Next.js intake route stores the note, extracted entities and structured fields in MongoDB and marks the case as analyzed. When a user requests suggestions, a separate route sends the saved note and fields to the Python diagnosis endpoint.",
+      "result": "The final block is a handoff. Retrieval begins on a separate request.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/triage-web/app/api/diagnose/route.js#L14-L55",
+      "imageSize": [
+        1738,
+        946
+      ]
+    },
+    {
+      "title": "Read the saved summary two ways",
+      "body": "The query builder combines the available symptoms, concerns, duration and severity into a search string. A separate extractor preserves individual symptoms and context such as onset for later comparison. If structured search fields are missing, the builder can use the note.",
+      "result": "The same case supplies both a search query and fields the evidence builder can inspect.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/query_builder.py#L45-L111"
+    },
+    {
+      "title": "Retrieve three candidate records",
+      "body": "The index builder turns the loaded CSV records into one searchable document per normalized disease key(one time process). A **SentenceTransformers** encoder embeds each document and the incoming query. ChromaDB searches by cosine distance, and the retriever returns three candidate records by default.",
+      "result": "Each result has a similarity score and links back to its stored symptom, description and precaution fields.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/retriever.py#L23-L54"
+    },
+    {
+      "title": "Show what matched",
+      "body": "For each retrieved candidate, the evidence builder compares its symptom list with the patient's extracted list. It records exact matches after lowercasing and trimming, alongside the available duration, onset, severity, descriptions and precautions. The model receives the symptoms and candidates as well as this assembled evidence.",
+      "result": "The comparison makes the source of a match inspectable before the model ranks the candidates.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/evidence_builder.py#L8-L86"
+    },
+    {
+      "title": "Return suggestions for review",
+      "body": "A LangGraph workflow asks Qwen to propose and refine candidate explanations. It exits once confidence reaches 0.7 or default limit of 3 reasoning passes. Lower-confidence paths generate follow-up questions, but the loop collects no new patient answers. The web route stores the ranked suggestions against the case.",
+      "result": "The Python response also includes the query, retrieved records, generated questions, reasoning steps and elapsed time. Model confidence is separate from retrieval similarity.",
+      "evidence": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/reasoning_agent.py#L398-L448",
+      "imageSize": [
+        1740,
+        979
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input",
+      "label": "Patient input",
+      "x": 340,
+      "y": 30,
+      "chapter": 0,
+      "kind": "input",
+      "detail": "The intake form accepts a typed text or an uploaded file. FastAPI processes the attachment first when both fields arrive. The web route associates the resulting analysis with a case.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/api.py#L53-L88"
+    },
+    {
+      "id": "type",
+      "label": "Input type",
+      "x": 340,
+      "y": 83,
+      "chapter": 0,
+      "kind": "decision",
+      "detail": "The handler checks whether the supplied path exists and matches an image, PDF or audio extension. Other input follows the text path.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/input_handler.py#L11-L39"
+    },
+    {
+      "id": "report",
+      "label": "Image / report",
+      "x": 160,
+      "y": 142,
+      "chapter": 1,
+      "kind": "input",
+      "detail": "PNG, JPEG, TIFF, BMP and WebP take the image route. PDF uploads are rendered one page at a time before the same OCR model reads them.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/input_handler.py#L11-L39"
+    },
+    {
+      "id": "text",
+      "label": "Text",
+      "x": 340,
+      "y": 142,
+      "chapter": 1,
+      "kind": "input",
+      "detail": "A typed account passes straight into cleanup. The pipeline also keeps the original string under original_text for comparison.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/pipeline.py#L54-L64"
+    },
+    {
+      "id": "audio",
+      "label": "Audio file",
+      "x": 520,
+      "y": 142,
+      "chapter": 1,
+      "kind": "input",
+      "detail": "The file handler recognizes WAV, MP3, FLAC, M4A, OGG and WebM recordings. It hands the saved audio path to the transcriber.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/input_handler.py#L11-L37"
+    },
+    {
+      "id": "ocr",
+      "label": "OCR",
+      "x": 160,
+      "y": 203,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "**MinerU2.5-1.2B** loads on first use. The PDF reader rasterizes pages at 300 dpi, transcribes each image and joins the results with explicit page breaks. For image directly the image is used without any raterizing needed.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/ocr_processing/ocr_module.py#L108-L156"
+    },
+    {
+      "id": "asr",
+      "label": "Speech recognition",
+      "x": 520,
+      "y": 203,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "**Faster-whisper** runs the base model and joins its text segments. It tries CUDA and can reload on CPU INT8 if loading else the inference fails.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/asr_module.py#L16-L69"
+    },
+    {
+      "id": "clean",
+      "label": "Preprocess",
+      "x": 340,
+      "y": 258,
+      "chapter": 2,
+      "kind": "process",
+      "detail": "Lowercases the transcript, removes listed filler words and unsupported characters, cleans stray punctuation and collapses repeated whitespace. Entity and timing extraction read this version.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/preprocess.py#L16-L42"
+    },
+    {
+      "id": "time",
+      "label": "Temporal extraction",
+      "x": 102,
+      "y": 324,
+      "chapter": 2,
+      "kind": "process",
+      "detail": "Regex patterns take the first matching duration and onset separately. “For 3 hours” supplies a span, while “since yesterday” supplies a starting point. Unmatched fields stay empty.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/temporal_module.py#L9-L60"
+    },
+    {
+      "id": "ner",
+      "label": "Medical entities",
+      "x": 341,
+      "y": 333,
+      "chapter": 2,
+      "kind": "process",
+      "detail": "Phrase patterns and keyword lists produce symptoms, body parts and severity. Optional medspaCy adds entities when available. Up to ten concern phrases retain wording from the cleaned text.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/ner_module.py#L217-L283"
+    },
+    {
+      "id": "features",
+      "label": "Feature builder",
+      "x": 182,
+      "y": 399,
+      "chapter": 3,
+      "kind": "process",
+      "detail": "Combines symptoms, body parts and concern phrases from entity extraction with duration and onset from the timing pass. A priority list is used to select a severity term.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/feature_builder.py#L11-L58"
+    },
+    {
+      "id": "urgency",
+      "label": "Urgency rules",
+      "x": 352,
+      "y": 436,
+      "chapter": 3,
+      "kind": "process",
+      "detail": "Checks symptom matches, severity indicators and combinations. It emits a level, a rule-assigned confidence value and text reasons. No detected symptoms triggers the LOW default.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/urgency_module.py#L30-L106"
+    },
+    {
+      "id": "llm",
+      "label": "LLM summary",
+      "x": 540,
+      "y": 347,
+      "chapter": 4,
+      "kind": "process",
+      "detail": "**Qwen2.5-32B-Instruct** receives the structured fields and rule result as JSON. The prompt asks for three to five sentences. The function accepts cleaned text but sends only the JSON.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/summary_module.py#L50-L104"
+    },
+    {
+      "id": "summary",
+      "label": "Structured summary",
+      "x": 540,
+      "y": 436,
+      "chapter": 4,
+      "kind": "output",
+      "detail": "Returns clinical_note alongside structured_data. The latter holds symptoms, body parts, severity, duration, onset, patient concerns and a nested triage object with level, confidence and reasons.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/summary_module.py#L90-L125"
+    },
+    {
+      "id": "rag",
+      "label": "RAG pipeline",
+      "x": 540,
+      "y": 496,
+      "chapter": 5,
+      "kind": "output",
+      "detail": "A clinician can request suggestions for a saved case. The Next.js route sends its summary and fields to POST /diagnose, which initializes the retrieval index and calls the rag2 workflow.",
+      "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/api.py#L91-L112"
+    }
+  ],
+  "edges": [
+    [
+      "input",
+      "type"
+    ],
+    [
+      "type",
+      "report",
+      {
+        "out": "west",
+        "into": "north"
+      }
+    ],
+    [
+      "type",
+      "text"
+    ],
+    [
+      "type",
+      "audio",
+      {
+        "out": "east",
+        "into": "north"
+      }
+    ],
+    [
+      "report",
+      "ocr"
+    ],
+    [
+      "audio",
+      "asr"
+    ],
+    [
+      "ocr",
+      "clean",
+      {
+        "out": "south",
+        "into": "west"
+      }
+    ],
+    [
+      "text",
+      "clean"
+    ],
+    [
+      "asr",
+      "clean",
+      {
+        "out": "south",
+        "into": "east"
+      }
+    ],
+    [
+      "clean",
+      "time",
+      {
+        "out": "south",
+        "into": "north",
+        "via": [
+          [
+            325,
+            289
+          ],
+          [
+            102,
+            289
+          ]
+        ]
+      }
+    ],
+    [
+      "clean",
+      "ner",
+      {
+        "out": "south",
+        "into": "north",
+        "via": [
+          [
+            340,
+            296
+          ]
+        ]
+      }
+    ],
+    [
+      "clean",
+      "llm",
+      {
+        "out": "south",
+        "into": "north",
+        "via": [
+          [
+            355,
+            289
+          ],
+          [
+            540,
+            289
+          ]
+        ]
+      }
+    ],
+    [
+      "time",
+      "features",
+      {
+        "out": "south",
+        "into": "west"
+      }
+    ],
+    [
+      "ner",
+      "features",
+      {
+        "out": "south",
+        "into": "north"
+      }
+    ],
+    [
+      "features",
+      "urgency",
+      {
+        "out": "south",
+        "into": "west"
+      }
+    ],
+    [
+      "features",
+      "llm",
+      {
+        "out": "east",
+        "into": "west",
+        "via": [
+          [
+            428,
+            398
+          ],
+          [
+            428,
+            348
+          ]
+        ]
+      }
+    ],
+    [
+      "llm",
+      "summary"
+    ],
+    [
+      "urgency",
+      "summary"
+    ],
+    [
+      "summary",
+      "rag"
+    ]
+  ],
+  "diagramParts": [
+    {
+      "id": "intake",
+      "title": "Intake and triage",
+      "start": 0
+    },
+    {
+      "id": "reasoning",
+      "title": "Retrieval and reasoning",
+      "start": 6,
+      "nodes": [
+        {
+          "id": "summary",
+          "label": "Saved summary",
+          "x": 340,
+          "y": 42,
+          "chapter": 0,
+          "kind": "input",
+          "detail": "The diagnosis endpoint accepts summary text and structured_data from the saved intake and reconstructs the object consumed by the query and context extractors.",
+          "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/backend/api.py#L91-L112"
+        },
+        {
+          "id": "query",
+          "label": "Query builder",
+          "x": 207,
+          "y": 137,
+          "chapter": 0,
+          "kind": "process",
+          "detail": "Builds a search string from symptoms, concerns or complaint, duration and severity. It skips placeholder values and can fall back to the note if those fields yield no search terms.",
+          "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/query_builder.py#L45-L91"
+        },
+        {
+          "id": "context",
+          "label": "Patient context",
+          "x": 465,
+          "y": 137,
+          "chapter": 0,
+          "kind": "process",
+          "detail": "Reads the symptom list separately and collects duration, severity, onset and chief complaint where available. Empty values and common placeholder strings are filtered out.",
+          "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/evidence_builder.py#L87-L130"
+        },
+        {
+          "id": "store",
+          "label": "ChromaDB",
+          "x": 78,
+          "y": 230,
+          "chapter": 1,
+          "kind": "input",
+          "detail": "One document is embedded per loaded disease key. A persistent cosine index is reused when the loaded knowledge hash is unchanged.",
+          "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/embedding_store.py#L39-L104"
+        },
+        {
+          "id": "retriever",
+          "label": "Retriever",
+          "x": 207,
+          "y": 230,
+          "chapter": 1,
+          "kind": "process",
+          "detail": "Encodes the query, asks Chroma for its nearest three documents by default and calculates 1 minus cosine distance. The disease key retrieves each candidate’s source fields.",
+          "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/retriever.py#L23-L54"
+        },
+        {
+          "id": "evidence",
+          "label": "Evidence builder",
+          "x": 334,
+          "y": 323,
+          "chapter": 2,
+          "kind": "process",
+          "detail": "Builds a text block with the patient context, candidate scores and exact symptom overlaps. It also includes available descriptions and precautions from the reference records.",
+          "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/evidence_builder.py#L8-L86"
+        },
+        {
+          "id": "agent",
+          "label": "Qwen reasoning",
+          "x": 334,
+          "y": 409,
+          "chapter": 3,
+          "kind": "process",
+          "detail": "LangChain generates hypotheses and refines them using Qwen2.5-32B-Instruct. Below its confidence threshold it can generate questions and loop.",
+          "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/rag2/reasoning_agent.py#L398-L448"
+        },
+        {
+          "id": "suggestions",
+          "label": "Ranked suggestions",
+          "x": 334,
+          "y": 488,
+          "chapter": 3,
+          "kind": "output",
+          "detail": "The final node sorts candidates by likelihood. The Python API returns suggestions and any follow-up questions. The web route persists the suggestion list and marks the case diagnosed.",
+          "source": "https://github.com/VedaangNarkhede/Triage-System/blob/80fa69d7c2141b48914d1908297a7bfe9d3a1572/triage-web/app/api/diagnose/route.js#L53-L79"
+        }
+      ],
+      "edges": [
+        [
+          "summary",
+          "query",
+          {
+            "out": "west",
+            "into": "north",
+            "via": [
+              [
+                207,
+                42
+              ]
+            ]
+          }
+        ],
+        [
+          "summary",
+          "context",
+          {
+            "out": "east",
+            "into": "north",
+            "via": [
+              [
+                465,
+                42
+              ]
+            ]
+          }
+        ],
+        [
+          "query",
+          "retriever",
+          {
+            "out": "south",
+            "into": "north"
+          }
+        ],
+        [
+          "store",
+          "retriever",
+          {
+            "out": "east",
+            "into": "west"
+          }
+        ],
+        [
+          "retriever",
+          "evidence",
+          {
+            "out": "east",
+            "into": "north",
+            "via": [
+              [
+                334,
+                230
+              ]
+            ]
+          }
+        ],
+        [
+          "context",
+          "evidence",
+          {
+            "out": "south",
+            "into": "east",
+            "via": [
+              [
+                465,
+                323
+              ]
+            ]
+          }
+        ],
+        [
+          "retriever",
+          "agent",
+          {
+            "out": "south",
+            "into": "west",
+            "via": [
+              [
+                207,
+                409
+              ]
+            ]
+          }
+        ],
+        [
+          "context",
+          "agent",
+          {
+            "out": "east",
+            "into": "east",
+            "via": [
+              [
+                570,
+                137
+              ],
+              [
+                570,
+                409
+              ]
+            ]
+          }
+        ],
+        [
+          "evidence",
+          "agent",
+          {
+            "out": "south",
+            "into": "north"
+          }
+        ],
+        [
+          "agent",
+          "suggestions",
+          {
+            "out": "south",
+            "into": "north"
+          }
+        ]
+      ]
+    }
+  ]
+}

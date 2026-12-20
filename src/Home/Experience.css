@@ -1,0 +1,61 @@
+.work-label {display:flex; align-items:center; gap:.7rem; color:var(--accent); font:650 .65rem/1.4 "Segoe UI",sans-serif; letter-spacing:.19em; text-transform:uppercase}
+#experience {position:relative; border-block:1px solid var(--line); background:linear-gradient(111deg,color-mix(in srgb,var(--wash) 39%,transparent),color-mix(in srgb,var(--pane) 58%,transparent)); scroll-margin-top:var(--mast)}
+.work-pin {padding-block:clamp(38px,7vh,96px)}
+.pinned .work-pin {position:sticky; top:var(--mast); min-height:calc(100svh - var(--mast)); display:flex; flex-direction:column; justify-content:center}
+.work-top {display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-bottom:clamp(22px,4.5vh,66px)}
+.work-nav {display:flex; align-items:center; gap:.5rem}
+.work-nav[hidden] {display:none}
+.work-card {scroll-margin-top:calc(var(--mast) + 12px)}
+.work-nav button {padding:0; width:2.55rem; height:2.55rem; border:1px solid var(--line); border-radius:50%; background:transparent; font-size:1.15rem}
+.work-nav button:hover:enabled {background:var(--ink); color:var(--paper)}
+.work-nav button:disabled {opacity:.36; cursor:default}
+.work-nav .count {color:var(--muted); font:.74rem/1 Consolas,monospace; margin-right:.35rem; white-space:nowrap}
+.work-cards {display:grid}
+.work-card {display:grid; grid-template-columns:106px 1fr 1.14fr; align-items:center; gap:clamp(1.25rem,3vw,3.5rem); padding-block:1rem; min-width:0}
+.pinned .work-card {grid-area:1/1; opacity:0; visibility:hidden; transform:translateY(17px); transition:opacity .3s,transform .42s cubic-bezier(.21,.71,.32,1),visibility 0s .42s}
+.pinned .work-card.active {visibility:visible; opacity:1; transform:none; transition-delay:0s}
+.rail {height:100%; min-height:clamp(200px,37vh,420px); display:grid; place-items:center; position:relative; overflow:hidden}
+.rail .track {position:absolute; top:0; bottom:0; width:2px; background:linear-gradient(var(--line),var(--accent),var(--line)); box-shadow:0 0 13px var(--flare); overflow:hidden}
+.rail .track::after {content:""; position:absolute; inset:0; background:linear-gradient(transparent 37%,var(--flare) 48%,#fff 52%,transparent 60%); animation:transit 3s linear infinite}
+@keyframes transit {from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+.work-card:first-child .track {clip-path:inset(50% -18px 0)}
+.work-card:last-child .track {clip-path:inset(0 -18px 50%)}
+.work-card:only-child .track {display:none}
+.seal {position:relative; height:84px; width:84px; border-radius:50%; display:grid; place-items:center; color:var(--accent); font:italic 400 1.65rem Georgia,serif; letter-spacing:-.08em; border:1px solid color-mix(in srgb,var(--accent) 60%,var(--pane)); background:radial-gradient(circle at 30% 22%,var(--pane),color-mix(in srgb,var(--wash) 80%,var(--pane))); box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--line),0 0 24px -4px var(--flare); z-index:1}
+.seal::after {content:""; position:absolute; inset:-3px; border:2px solid color-mix(in srgb,var(--accent) 55%,white); border-radius:inherit; box-shadow:0 0 12px 2px var(--flare),inset 0 0 10px var(--flare); pointer-events:none; opacity:0; animation:marker-light 3s linear infinite}
+@keyframes marker-light {0%,39%,63%,100%{opacity:0; transform:scale(.98)}50%{opacity:.95; transform:scale(1)}59%{opacity:.2; transform:scale(1.045)}}
+.work-card:only-child .seal::after {display:none}
+.work-meta .period {font-size:clamp(1rem,1.4vw,1.28rem); letter-spacing:.012em; font-variant-numeric:tabular-nums}
+.work-role {font-weight:650; margin-top:1.15rem; color:var(--accent); font-size:.92rem}
+.work-card h3 {font:400 clamp(2.15rem,4.3vw,5.1rem)/1.04 Georgia,serif; letter-spacing:-.065em; overflow-wrap:anywhere; margin:.45rem 0 .85rem}
+.work-context,.work-done li {line-height:1.56; font-size:clamp(.91rem,1.18vw,1.1rem); color:var(--muted)}
+.work-done {align-self:center; border-left:1px solid var(--line); padding-left:clamp(1.25rem,3.4vw,4rem)}
+.work-done ul {padding-left:1.1rem; margin:.95rem 0 0}
+.work-done li {padding-left:.25rem; margin-top:.5em}
+.work-done li::marker {color:var(--accent); font-size:.8em}
+:is([data-page-hidden],.paused,#experience:not(.onstage),.pinned .work-card:not(.active)) :is(.track,.seal)::after {animation-play-state:paused}
+@media (max-width:850px) {
+  .work-card {grid-template-columns:78px .9fr 1.12fr; gap:1.15rem}
+  .seal {width:62px; height:62px; font-size:1.35rem}
+}
+@media (max-width:670px) {
+  .work-pin {padding-block:2.6rem}
+  .work-top {padding-bottom:1.3rem}
+  .work-nav button {width:2.1rem; height:2.1rem}
+  .work-nav {gap:.33rem}
+  .work-nav .count {font-size:.64rem}
+  .work-card {grid-template-columns:62px 1fr; grid-template-rows:auto 1fr; gap:.9rem 1.1rem; align-items:start; border-top:1px solid var(--line); padding-block:1.5rem}
+  .rail {grid-column:1; grid-row:1/3; min-height:0; align-self:stretch}
+  .seal {width:49px; height:49px; font-size:1.13rem}
+  .work-card h3 {font-size:2.15rem; margin:.15rem 0 .5rem}
+  .work-role {margin-top:.65rem}
+  .work-done {grid-column:2; border:0; padding:0; align-self:start}
+  .work-done ul {margin-top:.5rem}
+  .work-context,.work-done li {font-size:.89rem; line-height:1.45}
+}
+@media (max-width:380px) {
+  .work-top {flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce) {
+  .seal::after {display:none}
+}

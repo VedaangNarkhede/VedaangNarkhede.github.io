@@ -1,0 +1,38 @@
+.rime-surface, .rime-rim, .rime-glint, .rime-valley {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rime-valley {
+  background-position: 58% 58%;
+  background-size: cover;
+  filter: contrast(1.18) saturate(.88) brightness(.94);
+}
+[data-theme="dark"] .rime-valley {
+  filter: contrast(1.20) saturate(1.10) brightness(.62);
+}
+.rime-surface, .rime-rim {
+  mask-image: linear-gradient(#fff, #fff), url("./Art/Channels.webp"),
+    url("./Art/Melt.webp"), url("./Art/Channels.webp");
+  mask-position: center, 47% 53%, 13% 76%, 85% 34%;
+  mask-size: 100% 100%, 1px 1px, 1px 1px, 1px 1px;
+  mask-repeat: no-repeat;
+  mask-composite: subtract, add, add;
+}
+.rime-surface {
+  background: linear-gradient(125deg, #1d486347 0%, #dcf8ff0b 47%, #f8f4eb38 68%, #597d9b3b),
+    url("./Art/Fern.webp") 52% 52% / cover no-repeat;
+}
+.rime-rim {
+  background: linear-gradient(134deg, #bed8e7, #fafcf2 36%, #c3ebef 56%, #f5fbff 77%, #97c3d4);
+}
+.rime-glint {
+  background: radial-gradient(ellipse 11% 1.8% at 47% 52%, #efffffcb, transparent),
+    radial-gradient(ellipse 20% 12% at 47% 53%, #c7f4fc82, transparent);
+}
+[data-theme="dark"] .rime-surface {
+  background-image: linear-gradient(125deg, #07192cce, #173c5b8a 43%, #33638375 70%, #0a254abb), url("./Art/Fern.webp");
+}
+[data-theme="dark"] .rime-rim {
+  background: linear-gradient(134deg, #3a6884, #b9dfe8 37%, #639bb7 58%, #c3e2ee 79%, #417f9f);
+}

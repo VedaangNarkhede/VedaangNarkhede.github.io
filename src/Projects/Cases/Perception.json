@@ -1,0 +1,283 @@
+{
+  "chapters": [
+    {
+      "title": "Start with a camera frame",
+      "body": "We collected driving views in CARLA to learn the shape of lane markings. The manuscript describes **7,000** simulated images and **2,476** hand-annotated frames. The capture script records four camera directions. Follow frame through the public baseline below.",
+      "result": "A camera frame and its lane markings share the same image coordinates.",
+      "evidence": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/carla/scripts/extract_images.py#L385-L408",
+      "image": "Camera.webp",
+      "caption": "CARLA input frame from the dataset."
+    },
+    {
+      "title": "Predict which pixels mark lanes",
+      "body": "The dual attention U-Net assigns lane probabilities to pixels but with the help of **dual attention** mechanism we can achieve more deeper neural network architecture to enhance feature extration by avoiding **vanishing gradient** problem. The cyan overlay shows its prediction on frame. Small breaks or stray marks in this mask occur due to low quality and less dataset availability, but the next stage fits a continuous curve through the selected pixels thus the overall mask correctly identifies the correct direction.",
+      "result": "The overlay shows the dual attention U-Net baseline.",
+      "evidence": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/models/lane_detect/U_NET/U_NET.ipynb",
+      "image": "Perception.webp",
+      "caption": "Dual Attention U-Net prediction over CARLA frame."
+    },
+    {
+      "title": "Fit curves to the predicted pixels",
+      "body": "The fitter samples lane pixels and estimates horizontal position as a quadratic function of image row. It removes the first curve’s inliers before fitting the second. Two boundaries yield an averaged centerline. With only one fit, the code uses that boundary as a proxy, which can bias the offset.",
+      "result": "At the bottom row, image center minus fitted center gives signed lateral offset in pixels. The polynomial also supplies tangent angle and curvature radius.",
+      "evidence": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/curve_fitter/ransac/curve.py#L85-L151",
+      "sample": "Frame 1085\nImage center at bottom    639.5 px\nFitted lane center        730.7 px\nOffset                    91.2 px",
+      "caption": "Offline rerun of the repository fitter on the published mask."
+    },
+    {
+      "title": "Spend the parameter budget on lane markings",
+      "body": "In the local AttnLite-UNet implementation, four encoder resolutions apply channel and spatial attention. Three decoder stages gate the corresponding skip features before concatenation. Depthwise-separable convolutions help keep the model small enough to test on a CPU.",
+      "result": "The manuscript reports 498,398 trainable parameters and 70.47% lane F1 with a 15-pixel matching tolerance.",
+      "sample": "Manuscript ablation · soft F1\nLightweight baseline       43.82%\nChannel/spatial attention  59.40%\nSkip attention gates       60.50%\nBoth mechanisms            70.47%",
+      "caption": "Each value is obtained by training and noted accordingly."
+    },
+    {
+      "title": "Adapt the model to real highway footage",
+      "body": "The local transfer notebook starts with the decoder, progressively unfreezes encoder groups, then fine-tunes on mixed CARLA and TuSimple examples. The saved comparison shows why this matters. On the top row the model follows the right-hand marking, but its prediction is thicker than the annotation and includes stray responses.",
+      "result": "Read each row from left to right to compare the road image, annotation, probability map and thresholded prediction.",
+      "image": "PerceptionTransfer.webp",
+      "imageSize": [
+        1100,
+        1099
+      ],
+      "caption": "Saved validation visualization of mixed-domain fine-tuning. Open the image to inspect all four examples."
+    },
+    {
+      "title": "Measure the cost on the target device",
+      "body": "The manuscript reports CPU-only ONNX Runtime measurements on a Raspberry Pi 4B with 4 GB of RAM. Lane segmentation took about 528 ms and YOLOv8 object detection about 610 ms. Together they took roughly 1.14 seconds per frame.",
+      "result": "At that latency the two-model pipeline processes under one frame per second. These figures describe perception inference on the prototype."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "camera",
+      "label": "CARLA cameras",
+      "x": 158,
+      "y": 119,
+      "chapter": 0,
+      "kind": "input",
+      "detail": "The CARLA capture script records RGB views around a simulated vehicle.",
+      "source": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/carla/scripts/extract_images.py"
+    },
+    {
+      "id": "rgb",
+      "label": "RGB frame",
+      "x": 395,
+      "y": 119,
+      "chapter": 0,
+      "kind": "process",
+      "detail": "A forward-facing image is the input used in the published lane examples.",
+      "source": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/carla/scripts/extract_images.py"
+    },
+    {
+      "id": "unet",
+      "label": "U-Net",
+      "x": 395,
+      "y": 225,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "The segmentation model predicts which image pixels belong to a lane marking.",
+      "source": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/models/lane_detect/U_NET/U_NET.ipynb"
+    },
+    {
+      "id": "mask",
+      "label": "Lane mask",
+      "x": 165,
+      "y": 225,
+      "chapter": 1,
+      "kind": "output",
+      "detail": "The binary prediction retains the image coordinates of the detected pixels.",
+      "source": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/models/lane_detect/U_NET/U_NET.ipynb"
+    },
+    {
+      "id": "fit",
+      "label": "RANSAC fit",
+      "x": 165,
+      "y": 343,
+      "chapter": 2,
+      "kind": "process",
+      "detail": "RANSAC fits quadratic curves to the lane candidates in the mask.",
+      "source": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/curve_fitter/ransac/curve.py"
+    },
+    {
+      "id": "curves",
+      "label": "Lane curves",
+      "x": 395,
+      "y": 343,
+      "chapter": 2,
+      "kind": "process",
+      "detail": "When both lane curves are available, their coefficients can be averaged.",
+      "source": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/curve_fitter/ransac/curve.py"
+    },
+    {
+      "id": "geometry",
+      "label": "Centerline / offset",
+      "x": 395,
+      "y": 440,
+      "chapter": 2,
+      "kind": "output",
+      "detail": "The fitted centerline can be compared with the image center to estimate lateral offset.",
+      "source": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/curve_fitter/ransac/curve.py"
+    }
+  ],
+  "edges": [
+    [
+      "camera",
+      "rgb"
+    ],
+    [
+      "rgb",
+      "unet"
+    ],
+    [
+      "unet",
+      "mask"
+    ],
+    [
+      "mask",
+      "fit"
+    ],
+    [
+      "fit",
+      "curves"
+    ],
+    [
+      "curves",
+      "geometry"
+    ]
+  ],
+  "research": {
+    "intro": "This work is described in an manuscript by out team Vedaang Narkhede, Akshat Sharma and Apurav at IIIT Vadodara.",
+    "sections": [
+      {
+        "kind": "notes",
+        "title": "Implementation findings",
+        "items": [
+          {
+            "title": "What soft F1 measures",
+            "text": "A predicted lane pixel can count as a match when it falls within 15 pixels of an annotation. This gives thin, slightly displaced markings partial tolerance. Table VI reports 78.4% soft precision and 64.0% soft recall for AttnLite-UNet. The larger EfficientNet-B4 variational U-Net has the highest reported soft F1 at 93.4%."
+          },
+          {
+            "title": "Where the implementations live",
+            "text": "The public checkout contains the CARLA capture script, standard and lightweight segmentation baselines, sample masks and curve fitters. The dual-attention model, phased transfer notebook and saved validation images were inspected in the original experiment workspace.",
+            "url": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation/blob/9186bc42a1282a0dacf815216d6e6386d2f16649/models/lane_detect/Light_weight_UNET/Light_weight_UNET.ipynb",
+            "label": "Inspect the public lightweight baseline"
+          },
+          {
+            "title": "How to interpret the real-road results",
+            "text": "The manuscript reports 0.68–0.72 IoU after TuSimple adaptation. The saved example exposes both recovered markings and false positives. The aggregate accuracy and hardware timings are manuscript results. The portfolio review inspected the code and outputs without repeating training or Raspberry Pi inference."
+          }
+        ]
+      }
+    ]
+  },
+  "diagramParts": [
+    {
+      "id": "lane",
+      "title": "From pixels to geometry",
+      "start": 0
+    },
+    {
+      "id": "attention",
+      "title": "Training and deployment",
+      "start": 3,
+      "nodes": [
+        {
+          "id": "enc",
+          "label": "CBAM encoder",
+          "x": 150,
+          "y": 85,
+          "chapter": 0,
+          "kind": "process",
+          "detail": "Channel attention weights feature channels. Spatial attention weights locations at each encoder resolution."
+        },
+        {
+          "id": "dec",
+          "label": "Gated decoder",
+          "x": 380,
+          "y": 85,
+          "chapter": 0,
+          "kind": "process",
+          "detail": "Each upsampling stage uses its decoder features to gate an encoder skip before concatenation."
+        },
+        {
+          "id": "road",
+          "label": "TuSimple masks",
+          "x": 150,
+          "y": 235,
+          "chapter": 1,
+          "kind": "input",
+          "detail": "Annotated real-road examples supply the target domain for fine-tuning."
+        },
+        {
+          "id": "adapt",
+          "label": "Transfer learning",
+          "x": 380,
+          "y": 235,
+          "chapter": 1,
+          "kind": "process",
+          "detail": "Decoder-only training, progressive encoder unfreezing and mixed-domain training adapt the segmentation weights."
+        },
+        {
+          "id": "pi",
+          "label": "Pi lane inference",
+          "x": 380,
+          "y": 395,
+          "chapter": 2,
+          "kind": "output",
+          "detail": "The manuscript reports approximately 528 ms for the lane model on the Raspberry Pi CPU."
+        },
+        {
+          "id": "det",
+          "label": "YOLOv8 on Pi",
+          "x": 150,
+          "y": 395,
+          "chapter": 2,
+          "kind": "process",
+          "detail": "The parallel object-detection task accounts for approximately 610 ms in the manuscript timing breakdown."
+        },
+        {
+          "id": "total",
+          "label": "Combined timing",
+          "x": 265,
+          "y": 485,
+          "chapter": 2,
+          "kind": "output",
+          "detail": "The two reported component times total about 1,138 milliseconds per frame."
+        }
+      ],
+      "edges": [
+        [
+          "enc",
+          "dec"
+        ],
+        [
+          "dec",
+          "adapt"
+        ],
+        [
+          "road",
+          "adapt"
+        ],
+        [
+          "adapt",
+          "pi"
+        ],
+        [
+          "pi",
+          "total",
+          {
+            "into": "north"
+          }
+        ],
+        [
+          "det",
+          "total",
+          {
+            "into": "north"
+          }
+        ]
+      ]
+    }
+  ]
+}

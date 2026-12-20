@@ -1,0 +1,299 @@
+[
+  {
+    "id": "perception",
+    "name": "Geometry-Aware Perception",
+    "discipline": "Computer vision",
+    "question": "How do you turn a plain image of road into a usefull description of the road like are there any obstacles/vehicles/signal light, or which direction does the road lead to?",
+    "approach": "Follow one CARLA frame from pixels to a fitted centerline, then explore the dual-attention network and its three-stage adaptation to TuSimple highway footage.",
+    "summary": "We built a compact lane-segmentation model and tested how its predictions transfer from simulated roads to highway footage.",
+    "result": "Our manuscript reports 70.47% soft F1 at a 15-pixel tolerance for AttnLite-UNet, with 498,398 trainable parameters.",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "U-Net",
+      "Dual-Attention",
+      "CARLA"
+    ],
+    "repo": "https://github.com/VedaangNarkhede/Geometry-Aware-Perception-for-Autonomous-Navigation",
+    "exhibit": {
+      "type": "image",
+      "image": "Perception.webp",
+      "alt": "Published lane mask in cyan over a CARLA road scene",
+      "caption": "CARLA frame · Dual Attention U-Net prediction"
+    }
+  },
+  {
+    "id": "triage",
+    "name": "AI Triage System",
+    "discipline": "Applied AI · RAG",
+    "question": "How can a reviewer trace a suggestion back to what the patient reported and what the system retrieved?",
+    "approach": "The system transcribs speech and documents into a shared text pipeline, extracted symptoms and timing, and applied urgency rules. A separate request retrieves condition records and compares them with the case and presents immediate precautions to the person(**not any kind of drugs**) like home remedies.",
+    "summary": "I have built a prototype that turns a typed complaint, voice recording or scanned report into a case a doctor can review. One can also analyze bulked old file reports of a person to get a bettern understanding of the overall severity of a person.",
+    "result": "A saved case with an urgency assessment and clinical note. A doctor can then request candidate conditions and inspect the reasoning recorded with each suggestion.",
+    "stack": [
+      "MongoDB",
+      "ChromaDB",
+      "LangChain",
+      "RAG",
+      "LLM",
+      "FastAPI",
+      "Next.js"
+    ],
+    "repo": "https://github.com/VedaangNarkhede/Triage-System",
+    "exhibit": {
+      "type": "image",
+      "image": "TriagePortal.webp",
+      "alt": "Triage.AI prototype landing page with separate doctor and patient portals",
+      "caption": "Doctor and patient portal from the demo prototype system."
+    }
+  },
+  {
+    "id": "compiler",
+    "name": "NanoScript Compiler",
+    "discipline": "Systems",
+    "question": "What happens between writing a program and actually handling how a program compiles and turns into an executable.",
+    "approach": "Trace a declaration through the lexer and parser, then inspect the typed instructions and control flow emitted by the LLVM builder.",
+    "summary": "Follow a NanoScript program from source tokens to a Windows executable.",
+    "result": "NanoScript source becomes typed LLVM instructions and a module the driver passes to Clang.",
+    "stack": [
+      "Flex",
+      "Bison",
+      "LLVM",
+      "C++"
+    ],
+    "repo": "https://github.com/VedaangNarkhede/Compiler",
+    "exhibit": {
+      "type": "code",
+      "code": "number a = 2;\nnumber b = 3;\nprint(a + b);",
+      "caption": "Console output: 5"
+    }
+  },
+  {
+    "id": "rooms",
+    "name": "Obsidian Rooms",
+    "discipline": "Full stack",
+    "question": "How can any person share his local notes to other person, and even share messy connected notes scattered here and there with just one click?",
+    "approach": "An Obsidian plugin traces links from an index note and lets the author review the selection followed by uploaded the notes with server side encryption. A Next.js reader opens the synced notes according to the paths granted to each reader after decoding.",
+    "summary": "Publish a connected set of local Obsidian notes to a web reader. Choose what leaves your vault and who can read each chapter afterward.",
+    "result": "One hosted vault can serve different reading lists. The owner can extend or revoke a reader’s access without creating another copy.",
+    "stack": [
+      "Neon PostgreSQL",
+      "Prisma",
+      "Cloudinary",
+      "TypeScript",
+      "Next.js",
+      "Custom Obsidian plugin"
+    ],
+    "repo": "https://github.com/VedaangNarkhede/Obsidian-rooms",
+    "exhibit": {
+      "type": "image",
+      "image": "RoomsLanding.webp",
+      "alt": "Obsidian Rooms public landing page with the headline Your Second Brain, Now on the Web.",
+      "caption": "Obsidian Rooms · deployed web app"
+    }
+  },
+  {
+    "id": "blendergrid",
+    "name": "BlenderGrid",
+    "discipline": "Distributed systems",
+    "question": "How can a render job finish when one worker goes offline or how can someone with low compute resources get his models rendered?",
+    "approach": "Distribute each model based on mesh then assign independent meshes tasks to workers, retry failed tasks elsewhere, and reorder the completed frames.",
+    "summary": "A render-farm prototype that spreads frame work across machines and reassembles the results in frame order.",
+    "result": "In the repository’s synthetic demo, three workers finished 18 frames in 0.899 s median versus 2.074 s with one worker.",
+    "stack": [
+      "Python",
+      "Flask",
+      "Docker Compose",
+      "Blender"
+    ],
+    "repo": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm",
+    "exhibit": {
+      "type": "flow",
+      "inputs": [
+        "Input model"
+      ],
+      "process": "Divide -> Schedule and retry",
+      "output": "Combine mesh results in ordered manner",
+      "caption": "The scheduler in the runnable Docker demo"
+    }
+  },
+  {
+    "id": "federated",
+    "name": "Federated Traffic Forecasting",
+    "discipline": "Machine Learning",
+    "question": "Can separate cellular sites update a common traffic forecasting model, or in other words can distributed data be somehow used for better prediction with secure data transfer?",
+    "approach": "Analyze and use local regional data to train local models and merge client updates through a configurable server passing only the values and not actual data.",
+    "summary": "A federated learning pipeline for forecasting cellular traffic from time-series observations collected across Barcelona.",
+    "result": "The dashboard compares observed and predicted utilization and resource-block measurements by area.",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "pandas",
+      "Federated learning"
+    ],
+    "repo": "https://github.com/Param45/Federated-Learning-Time-Series-Forecasting",
+    "exhibit": {
+      "type": "flow",
+      "inputs": [
+        "Cellular time series"
+      ],
+      "process": "Local training and aggregation",
+      "output": "Traffic forecasts",
+      "caption": "From site measurements to a shared forecasting model"
+    }
+  },
+  {
+    "id": "banking",
+    "name": "Banking dApp",
+    "discipline": "Blockchain",
+    "question": "How can a wallet interface expose different actions for active and matured deposits through a secure decentralized manner?",
+    "approach": "Connect a wallet, request an ERC-20 allowance, and use a vault contract to maintain deposit terms and withdrawal state.",
+    "summary": "An Ethereum prototype for creating, viewing, renewing, and withdrawing token-denominated deposits.",
+    "result": "A deposit history and a wallet interface for the contract’s maturity and renewal rules.",
+    "stack": [
+      "Solidity",
+      "ERC-20",
+      "Python",
+      "Brownie",
+      "React",
+      "TypeScript"
+    ],
+    "repo": "https://github.com/VedaangNarkhede/Banking-System",
+    "exhibit": {
+      "type": "flow",
+      "inputs": [
+        "Wallet and tokens"
+      ],
+      "process": "Fixed deposit vault",
+      "output": "Deposit status",
+      "caption": "Prototype transaction flow"
+    }
+  },
+  {
+    "id": "hack-voting",
+    "name": "Multiparty Voting System",
+    "discipline": "Full stack · Cryptography",
+    "question": "How can someone vote completely anonymously without even the server getting to know who voted whom without duplicate votes.",
+    "approach": "Building a multi-party voting system using **Sharmir's Secret Sharing** and applying **Zero Knowledge Proof** for voting purpose.",
+    "summary": "A hackathon prototype that separates election-room setup, ballot creation, voting with zero knowledge, and result announcement into role-specific screens.",
+    "result": "A walkthrough of room setup, ballot casting, counting, and announcement using mock records.",
+    "stack": [
+      "Python",
+      "Next.js",
+      "React",
+      "JavaScript"
+    ],
+    "repo": "https://github.com/AkshatSharma25/Hack-the-Future",
+    "exhibit": {
+      "type": "flow",
+      "inputs": [
+        "Room and nominees"
+      ],
+      "process": "Cast and count ballots",
+      "output": "Announced results",
+      "caption": "Role-based voting workflow · prototype"
+    }
+  },
+  {
+    "id": "hack-crypto",
+    "name": "Cipher Classification",
+    "discipline": "Applied AI · Cryptography",
+    "question": "If having a ciphertext, is there a way we could know from which algorithm it was encrypted? And if attackers could exploit those can we safeguard it?",
+    "approach": "Read labeled ciphertext examples, compare feature-based and sequence models, and inspect predictions after controlled input changes.",
+    "summary": "A hackathon experiment comparing character features, a random-forest baseline, and a sequence model for cipher-family classification.",
+    "result": "Notebook experiments compare classification results and document an input-variation test.",
+    "stack": [
+      "Python",
+      "Jupyter",
+      "scikit-learn",
+      "PyTorch",
+      "Machine Learning"
+    ],
+    "repo": "https://github.com/AkshatSharma25/Hack-the-Future",
+    "exhibit": {
+      "type": "flow",
+      "inputs": [
+        "Labeled examples"
+      ],
+      "process": "Feature and sequence models",
+      "output": "Cipher-family predictions",
+      "caption": "Offline classification workflow"
+    }
+  },
+  {
+    "id": "diffusion",
+    "name": "Diffusion Image and Video Detection",
+    "discipline": "Computer vision",
+    "question": "How well do detectors distinguish generated images, and how do common edits affect their predictions?",
+    "approach": "Train an image baseline, extract frequency-domain features, and test sensitivity to compression, noise, and resizing.",
+    "summary": "Compare an RGB classifier with frequency-based image detection and a video model that scores sequences of sampled frames.",
+    "result": "My CNN notebook reports 78.33% accuracy and 0.7869 F1 on its 300-image test split.",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "scikit-learn",
+      "FFT",
+      "LightGBM"
+    ],
+    "repo": "https://github.com/AnkeshM/Diffusion_model_detection",
+    "exhibit": {
+      "type": "flow",
+      "inputs": [
+        "Image or frame"
+      ],
+      "process": "Spatial and frequency analysis",
+      "output": "Generated-image score",
+      "caption": "Image and temporal detection experiments"
+    }
+  },
+  {
+    "id": "denoising",
+    "name": "Deep Residual Network for Image Denoising",
+    "discipline": "Computer vision",
+    "question": "Can a network estimate the noise in an image so the original structure survives denoising?",
+    "approach": "Train on Waterloo patches with synthetic noise. Predict the residual and subtract it from the noisy input.",
+    "summary": "A PyTorch implementation of residual image denoising, evaluated on grayscale benchmark images with synthetic Gaussian noise.",
+    "result": "The notebook reports 29.74 dB PSNR on Set12 and 29.65 dB on Kodak24 at σ = 25.",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "OpenCV",
+      "scikit-image",
+      "Jupyter"
+    ],
+    "repo": "https://github.com/Param45/Deep-Residual-Network-for-Image-Denoising",
+    "exhibit": {
+      "type": "flow",
+      "inputs": [
+        "Noisy grayscale image"
+      ],
+      "process": "Estimate and subtract noise",
+      "output": "Restored image",
+      "caption": "Residual denoising at σ = 25"
+    }
+  },
+  {
+    "id": "gymkhana",
+    "name": "IIITV Student Gymkhana",
+    "discipline": "Full stack",
+    "question": "How can student organizers maintain an institute-wide calendar and archive without editing code for every announcement?",
+    "approach": "Pair an editorial dashboard with server routes and reusable public views backed by MongoDB.",
+    "summary": "An IIITV student activities portal for committees, events, festivals, notices, alumni, and galleries.",
+    "result": "A shared website where student teams can maintain event and festival information and students can browse it.",
+    "stack": [
+      "Next.js",
+      "React",
+      "MongoDB",
+      "Mongoose"
+    ],
+    "exhibit": {
+      "type": "flow",
+      "inputs": [
+        "Organizer updates"
+      ],
+      "process": "Next.js and MongoDB",
+      "output": "Student-facing pages",
+      "caption": "Content publishing flow"
+    }
+  }
+]

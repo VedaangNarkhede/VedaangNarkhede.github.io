@@ -1,0 +1,15 @@
+[hidden]{display:none!important}
+html{scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+html[data-entering]{overflow:hidden}
+html[data-entering] #home{visibility:hidden}
+.route-error{margin:10vh auto;width:min(90%,65ch)}
+.reader-bar{display:flex;justify-content:space-between;align-items:center;padding:.7rem var(--gutter,5vw);border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.reader-bar a{color:inherit;font-weight:600;text-decoration:none}
+.reader-bar button{background:transparent;border:1px solid var(--line);padding:.45rem;border-radius:50%;display:grid;place-items:center}
+.portfolio-arrival{position:fixed;inset:0;z-index:50;background:white;pointer-events:none;animation:clear-pass .68s ease-out forwards}
+@keyframes clear-pass{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.portfolio-arrival{display:none}}
+
+.portfolio-prose {white-space:pre-line;overflow-wrap:anywhere}
+.portfolio-prose strong {font-weight:700}

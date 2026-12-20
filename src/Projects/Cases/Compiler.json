@@ -1,0 +1,185 @@
+{
+  "chapters": [
+    {
+      "title": "Read a NanoScript program",
+      "body": "Flex recognizes keywords, identifiers, and literal values in the source. This excerpt in demo.ns provides the declaration and loop inspected in the next two stages.",
+      "result": "NanoScript source",
+      "evidence": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/demo.ns#L1-L7",
+      "sample": "number a = 2;\nfor number i = 0 to 4, 1\n    print(a + i);\nend\n\nnumber    -> INT\na, i      -> IDENTIFIER\n=         -> ASSIGN\n2, 0, 4,1 -> NUMBER(a.k.a integer values for this example)\n;         -> SEMICOLON",
+      "caption": "Flex identifies each token based on the conventions which were used for this language."
+    },
+    {
+      "title": "Turn source into typed operations",
+      "body": "The lexer emits tokens such as INT and NUMBER. Bison reduces valid sequences using its grammar. Its actions resolve types and build LLVM instructions through IRBuilder during parsing.",
+      "result": "Grammar actions and typed IR",
+      "evidence": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/proj.y",
+      "sample": "SYNTAX: number  a  =  2;\n\nCorresponding grammer check:\nINT IDENTIFIER ASSIGN NUMBER SEMICOLON\n\nSYNTAX: print( a + i );\n\nCorresponding grammer check:\nPRINT LPAREN IDENTIFIER PLUS IDENTIFIER RPAREN SEMICOLON",
+      "caption": "Bison checking combination of tokens whether or not there exist any grammer for that kind of syntax which has been written."
+    },
+    {
+      "title": "Lower the loop to branches",
+      "body": "The Bison actions create blocks for the condition, body, increment and exit. For a positive constant step the exit comparison is signed greater-than-or-equal, so the upper bound is exclusive. The sample visits 0, 1, 2 and 3.",
+      "result": "The loop prints 2, 3, 4 and 5 on successive lines.",
+      "evidence": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/output.ll#L51-L67",
+      "sample": "%for.load = load i32, ptr %i, align 4\n%for.exit = icmp sge i32 %for.load, 4",
+      "caption": "Selected loop instructions from output.ll."
+    },
+    {
+      "title": "Build the native executable",
+      "body": "The Windows driver accepts a .ns file, initializes the LLVM module and calls the parser. It writes output.ll in its working directory, then invokes Clang to produce out.exe. Running that second executable produces the program output.",
+      "sample": "compiler.exe demo.ns\n.\\out.exe",
+      "caption": "Windows workflow with Clang on PATH. The repository demo continues beyond the loop shown here.",
+      "result": "The compiler executable builds a program; the generated executable runs it.",
+      "evidence": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/compiler.cpp"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "source",
+      "label": "NanoScript source",
+      "x": 150,
+      "y": 123,
+      "chapter": 0,
+      "kind": "input",
+      "detail": "A NanoScript source file supplies declarations, expressions and control flow.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/demo.ns"
+    },
+    {
+      "id": "lexer",
+      "label": "Flex lexer",
+      "x": 384,
+      "y": 123,
+      "chapter": 0,
+      "kind": "process",
+      "detail": "Flex recognizes tokens such as identifiers, numbers and punctuation.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/proj.l"
+    },
+    {
+      "id": "tokens",
+      "label": "Tokens",
+      "x": 384,
+      "y": 221,
+      "chapter": 0,
+      "kind": "process",
+      "detail": "The token stream supplies the symbols consumed by the grammar.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/proj.l"
+    },
+    {
+      "id": "parser",
+      "label": "Bison parser",
+      "x": 150,
+      "y": 221,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "Bison grammar rules recognize source-language constructs and run their semantic actions.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/proj.y"
+    },
+    {
+      "id": "checks",
+      "label": "Type checks",
+      "x": 150,
+      "y": 323,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "Semantic actions use type information when translating expressions.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/proj.y"
+    },
+    {
+      "id": "builder",
+      "label": "LLVM IRBuilder",
+      "x": 384,
+      "y": 323,
+      "chapter": 1,
+      "kind": "process",
+      "detail": "The compiler uses LLVM IRBuilder to emit typed instructions during parsing.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/proj.y"
+    },
+    {
+      "id": "module",
+      "label": "Loop blocks",
+      "x": 384,
+      "y": 419,
+      "chapter": 2,
+      "kind": "process",
+      "detail": "The increment block updates the induction variable and branches back to the condition. A break targets the exit block.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/compiler.cpp"
+    },
+    {
+      "id": "clang",
+      "label": "Clang",
+      "x": 150,
+      "y": 419,
+      "chapter": 3,
+      "kind": "process",
+      "detail": "The driver invokes Clang on the emitted module.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/compiler.cpp"
+    },
+    {
+      "id": "binary",
+      "label": "Native program",
+      "chapter": 3,
+      "x": 150,
+      "y": 489,
+      "kind": "output",
+      "detail": "Clang links the emitted IR into a Windows console executable. Its print calls use the C runtime.",
+      "source": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/compiler.cpp"
+    }
+  ],
+  "edges": [
+    [
+      "source",
+      "lexer"
+    ],
+    [
+      "lexer",
+      "tokens"
+    ],
+    [
+      "tokens",
+      "parser"
+    ],
+    [
+      "parser",
+      "checks"
+    ],
+    [
+      "checks",
+      "builder"
+    ],
+    [
+      "builder",
+      "module"
+    ],
+    [
+      "module",
+      "clang"
+    ],
+    [
+      "clang",
+      "binary"
+    ]
+  ],
+  "research": {
+    "intro": "The original toolchain combines a Flex scanner, Bison grammar, LLVM C++ API and Clang.",
+    "findings": [
+      {
+        "title": "Checks inside grammar actions",
+        "text": "The parser looks up names and types while reducing productions. Array indexing emits comparisons against zero and the array length. The grammar also handles structures, pointer operations and function calls.",
+        "url": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/proj.y",
+        "label": "Inspect semantic actions"
+      },
+      {
+        "title": "Rebuild the full compiler",
+        "text": "The MakeFile runs win_bison to generate the parser and token header, then win_flex to generate the scanner. The C++ build links them with LLVM core libraries using llvm-config.",
+        "url": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/MakeFile",
+        "label": "Inspect the native build"
+      },
+      {
+        "title": "Try the original Windows toolchain",
+        "text": "The repository includes the Windows compiler binary. Use it locally with its matching runtime libraries and Clang to compile the full language.",
+        "url": "https://github.com/VedaangNarkhede/Compiler/blob/main/compiler/compiler.exe",
+        "label": "View the original compiler executable"
+      }
+    ]
+  }
+}

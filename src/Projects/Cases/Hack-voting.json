@@ -1,0 +1,105 @@
+{
+  "chapters": [
+    {
+      "title": "Set up a room and ballot",
+      "body": "Super-admin screens organize rooms and election teams. Administrators create elections with nominees and start and end times through the election actions. Just before a election starts the secret is been ditributed among the parties(by **Sharmir's Secret Sharing**) so that later once election is complete untill this secret is complete no one can tamper with the votes.",
+      "result": "The prototype has separate screens for room setup and election configuration.",
+      "evidence": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/voting%20system/election-system/app/actions/election-actions.js"
+    },
+    {
+      "title": "Record a demo vote",
+      "body": "Voters use the election page to select a nominee. The corresponding action checks the in-memory vote list for a prior vote and appends a record on the demo path. Each and every vote happens through the **Zero Knowledge Proof,** so that even the server doesn't know who has voted whom, thus preserving the anonymity.",
+      "result": "The demo tracks whether the user has already voted in that election.",
+      "evidence": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/voting%20system/election-system/app/actions/election-actions.js"
+    },
+    {
+      "title": "Calculate and announce results",
+      "body": "Each party releases their secret at the same time and the votes are then calculated based on that in front of all. The result action filters recorded votes by election and counts them for each nominee. The companion announcement action updates the demo status.",
+      "result": "The reviewed implementation is a workflow prototype with in-memory state.",
+      "evidence": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/voting%20system/election-system/app/actions/election-actions.js"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step-1",
+      "label": "Election room",
+      "kind": "input",
+      "x": 235,
+      "y": 96,
+      "chapter": 0,
+      "detail": "Groups the election committee followed by the committee members creating elections and nominees.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/voting%20system/election-system/app/actions/election-actions.js"
+    },
+    {
+      "id": "step-2",
+      "label": "Ballot setup",
+      "kind": "process",
+      "x": 449,
+      "y": 96,
+      "chapter": 0,
+      "detail": "An election record holds nominees and a voting window.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/voting%20system/election-system/app/actions/election-actions.js"
+    },
+    {
+      "id": "step-3",
+      "label": "Nominee voting",
+      "kind": "input",
+      "x": 449,
+      "y": 248,
+      "chapter": 1,
+      "detail": "The voter submits a selection for a specific election, and each vote is added through **Zero Knowledge Proof**.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/voting%20system/election-system/app/actions/election-actions.js"
+    },
+    {
+      "id": "step-4",
+      "label": "Vote check",
+      "kind": "decision",
+      "x": 241,
+      "y": 248,
+      "chapter": 1,
+      "detail": "The action looks for a prior vote for the same user and election.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/voting%20system/election-system/app/actions/election-actions.js"
+    },
+    {
+      "id": "step-5",
+      "label": "Result tally",
+      "kind": "output",
+      "x": 241,
+      "y": 345,
+      "chapter": 2,
+      "detail": "Counts and ranks nominees from the demo vote records.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/voting%20system/election-system/app/actions/election-actions.js"
+    },
+    {
+      "id": "node-6",
+      "label": "Secret distribution",
+      "chapter": 0,
+      "kind": "process",
+      "detail": "The N multi parties get their share of the secret using **shamir's secret sharing** just before the voting is going to start so that no one can tamper with the votes.",
+      "x": 449,
+      "y": 169
+    }
+  ],
+  "edges": [
+    [
+      "step-1",
+      "step-2"
+    ],
+    [
+      "step-3",
+      "step-4"
+    ],
+    [
+      "step-4",
+      "step-5"
+    ],
+    [
+      "step-2",
+      "node-6"
+    ],
+    [
+      "node-6",
+      "step-3"
+    ]
+  ]
+}

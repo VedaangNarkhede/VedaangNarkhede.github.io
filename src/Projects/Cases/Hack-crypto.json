@@ -1,0 +1,153 @@
+{
+  "chapters": [
+    {
+      "title": "Turn examples into features",
+      "body": "The notebooks read labeled ciphertext columns, encode the labels, and try several feature sets. A ciphertext-only experiment vectorizes character occurrences.",
+      "result": "A fixed-size representation lets the tree model compare samples.",
+      "evidence": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/finding_algo/crypto_model_first.ipynb"
+    },
+    {
+      "title": "Compare models",
+      "body": "The notebooks try a random forest and an LSTM-based sequence classifier. The sequence approach converts text to fixed-length character inputs for the recurrent model. The dataset which we used had algorithms as: Cha-Cha 20, DES, ECC, BlowFish, RC4.",
+      "result": "The two approaches capture different properties of the input.",
+      "evidence": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/finding_algo/second.ipynb"
+    },
+    {
+      "title": "Inspect sensitivity to changed inputs",
+      "body": "The notebook evaluates predictions after modifying held-out examples. The accuracy achieved was around ~70%.",
+      "result": "This is an offline model-sensitivity experiment on the repository’s dataset.",
+      "evidence": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/obfuscation/obfuscation.py"
+    },
+    {
+      "title": "Safegaurding",
+      "body": "A attacker could exploit any vulnerability and beforehand only one could safeguard. Thusin order to safeguard it, I added a obfuscation layer where in simple encoding on the ciphertext lead to the accuracy falling from ~70% to ~19%."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step-1",
+      "label": "Labeled samples",
+      "kind": "input",
+      "x": 218,
+      "y": 99,
+      "chapter": 0,
+      "detail": "Each row pairs an example with its algorithm class.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/finding_algo/crypto_model_first.ipynb"
+    },
+    {
+      "id": "step-2",
+      "label": "Text features",
+      "kind": "process",
+      "x": 211,
+      "y": 243,
+      "chapter": 0,
+      "detail": "Character-level turns examples into numeric vectors for the classifier.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/finding_algo/crypto_model_first.ipynb"
+    },
+    {
+      "id": "step-3",
+      "label": "Tree baseline",
+      "kind": "process",
+      "x": 211,
+      "y": 345,
+      "chapter": 1,
+      "detail": "A random forest predicts the label from engineered features.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/finding_algo/second.ipynb"
+    },
+    {
+      "id": "step-4",
+      "label": "Sequence model",
+      "kind": "process",
+      "x": 352,
+      "y": 225,
+      "chapter": 1,
+      "detail": "An LSTM experiment learns from character sequences.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/finding_algo/second.ipynb"
+    },
+    {
+      "id": "step-5",
+      "label": "Evaluation",
+      "kind": "output",
+      "x": 352,
+      "y": 345,
+      "chapter": 2,
+      "detail": "Classification reports and confusion matrices expose which labels are easier to distinguish.",
+      "source": "https://github.com/AkshatSharma25/Hack-the-Future/blob/main/obfuscation/obfuscation.py"
+    },
+    {
+      "id": "node-6",
+      "label": "Obfuscation",
+      "chapter": 3,
+      "kind": "process",
+      "detail": "Adding an encoding layer over the encrypted ciphertext to safegaurd, so that even if someone tries to reverse engineer someway he won't be able to get the information.",
+      "x": 359,
+      "y": 99
+    }
+  ],
+  "edges": [
+    [
+      "step-1",
+      "step-2"
+    ],
+    [
+      "step-2",
+      "step-3"
+    ],
+    [
+      "step-1",
+      "step-4",
+      {
+        "into": "north",
+        "via": [
+          [
+            226,
+            167
+          ],
+          [
+            344,
+            169
+          ]
+        ],
+        "out": "south"
+      }
+    ],
+    [
+      "step-3",
+      "step-5"
+    ],
+    [
+      "step-4",
+      "step-5"
+    ],
+    [
+      "step-1",
+      "node-6"
+    ],
+    [
+      "node-6",
+      "step-4"
+    ],
+    [
+      "node-6",
+      "step-2",
+      {
+        "into": "west",
+        "out": "north",
+        "via": [
+          [
+            358,
+            55
+          ],
+          [
+            134,
+            53
+          ],
+          [
+            135,
+            242
+          ]
+        ]
+      }
+    ]
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "chapters": [
+    {
+      "title": "Connect the wallet",
+      "body": "The React interface connects a wallet and guides the user through an approval and deposit transaction. The deposit tab also reads existing positions.",
+      "result": "The UI reflects transaction progress and available deposit actions.",
+      "evidence": "https://github.com/VedaangNarkhede/Banking-System/blob/main/frontend/client/src/components/DepositsTab.tsx"
+    },
+    {
+      "title": "Store the term",
+      "body": "The ethereum based contract - a vault transfers tokens from the account and records the amount, start time, maturity period, and flags. Contract functions distinguish ordinary withdrawal and early withdrawal.",
+      "result": "A deposit has an on-chain lifecycle associated with its wallet.",
+      "evidence": "https://github.com/VedaangNarkhede/Banking-System/blob/main/blockchain/contracts/fixed_deposit.sol"
+    },
+    {
+      "title": "Close or renew the position",
+      "body": "The renewal path resets the start time and term on the existing deposit. The withdrawal paths update state and use their respective interest calculations.",
+      "result": "The repository demonstrates deposit management as a prototype.",
+      "evidence": "https://github.com/VedaangNarkhede/Banking-System/blob/main/blockchain/contracts/fixed_deposit.sol"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step-1",
+      "label": "Wallet",
+      "kind": "input",
+      "x": 230,
+      "y": 145,
+      "chapter": 0,
+      "detail": "The connected address identifies the account used for reads and signed transactions.",
+      "source": "https://github.com/VedaangNarkhede/Banking-System/blob/main/frontend/client/src/components/DepositsTab.tsx"
+    },
+    {
+      "id": "step-2",
+      "label": "Token allowance",
+      "kind": "process",
+      "x": 407,
+      "y": 145,
+      "chapter": 0,
+      "detail": "The vault needs ERC-20 spending approval before pulling tokens for the deposit.",
+      "source": "https://github.com/VedaangNarkhede/Banking-System/blob/main/frontend/client/src/components/DepositsTab.tsx"
+    },
+    {
+      "id": "step-3",
+      "label": "Deposit record",
+      "kind": "process",
+      "x": 407,
+      "y": 244,
+      "chapter": 1,
+      "detail": "Stores the principal, start time, maturity period, and status.",
+      "source": "https://github.com/VedaangNarkhede/Banking-System/blob/main/blockchain/contracts/fixed_deposit.sol"
+    },
+    {
+      "id": "step-4",
+      "label": "Maturity check",
+      "kind": "decision",
+      "x": 229,
+      "y": 243,
+      "chapter": 1,
+      "detail": "The contract evaluates the deposit’s timing for withdrawal and renewal actions.",
+      "source": "https://github.com/VedaangNarkhede/Banking-System/blob/main/blockchain/contracts/fixed_deposit.sol"
+    },
+    {
+      "id": "step-5",
+      "label": "Term transition",
+      "kind": "output",
+      "x": 229,
+      "y": 355,
+      "chapter": 2,
+      "detail": "A position can be withdrawn through the applicable path or assigned a new maturity period.",
+      "source": "https://github.com/VedaangNarkhede/Banking-System/blob/main/blockchain/contracts/fixed_deposit.sol"
+    }
+  ],
+  "edges": [
+    [
+      "step-1",
+      "step-2"
+    ],
+    [
+      "step-2",
+      "step-3"
+    ],
+    [
+      "step-3",
+      "step-4"
+    ],
+    [
+      "step-4",
+      "step-5"
+    ]
+  ]
+}

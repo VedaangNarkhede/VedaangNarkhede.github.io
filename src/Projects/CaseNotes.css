@@ -1,0 +1,81 @@
+.blueprints .stage-sources {margin-top: 1.15rem; max-width: 100%}
+.blueprints .stage-sources summary {color: var(--bp-accent); font-weight: 600; cursor: pointer}
+.blueprints .stage-sources summary:focus-visible {outline: 2px solid var(--bp-accent); outline-offset: 3px}
+.blueprints .stage-sources ul {list-style: none; padding: .35rem 0 0 .9rem; margin: 0}
+.blueprints .stage-sources li + li {margin-top: .35rem}
+.blueprints .stage-sources .text-link {margin-top: 0; width: fit-content; overflow-wrap: anywhere}
+.blueprints .stage-sources code {
+  display: inline-block;
+  margin-inline-start: .55rem;
+  color: var(--secondary);
+  font: .8rem/1.5 var(--mono,Consolas,monospace);
+}
+.blueprints .case-notes {
+  padding-block: clamp(2rem, 6vw, 5rem) 1rem;
+  border-top: 1px solid var(--hair);
+}
+.blueprints .case-notes h2 {
+  font-size: clamp(2.45rem, 5vw, 4.8rem);
+  line-height: 1.06;
+  letter-spacing: -.05em;
+}
+.blueprints .notes-intro {
+  max-width: 68ch;
+  margin-top: .85rem;
+  color: var(--secondary);
+}
+.blueprints .notes-group {
+  display: grid;
+  grid-template-columns: minmax(0,.38fr) minmax(0,1fr);
+  align-items: start;
+  gap: .85rem clamp(1.2rem, 4vw, 4rem);
+  padding-top: 1.35rem;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--hair);
+}
+.blueprints .notes-group h3 {
+  font-size: clamp(1.55rem, 2.6vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+.blueprints :is(.notes-list,.dataset-list) {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+}
+.blueprints .notes-list dt, .blueprints .dataset-list h4 {
+  margin: 0;
+  font-weight: 650;
+}
+.blueprints .notes-list dd, .blueprints .dataset-list p, .blueprints .notes-text {
+  max-width: 74ch;
+  margin: .3rem 0 0;
+  color: var(--secondary);
+}
+.blueprints .case-notes .text-link {
+  display: block;
+  width: fit-content;
+  margin-top: .45rem;
+}
+.blueprints .dataset-list {list-style: none}
+.blueprints .dataset-list li {
+  border-left: 2px solid var(--hair);
+  padding-left: clamp(.75rem, 2vw, 1.25rem);
+}
+.blueprints .dataset-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem 1rem;
+  margin: .3rem 0;
+  color: var(--bp-accent);
+  font: .81rem/1.5 var(--mono,Consolas,monospace);
+  overflow-wrap: anywhere;
+}
+.blueprints .dataset-meta code {font: inherit}
+.blueprints .source-status {display: block; color: var(--secondary); margin-top: .4rem; font-size: .9rem}
+.blueprints .data-note {grid-column: 2; max-width: 74ch; color: var(--secondary); font-size: .92rem}
+@media (max-width: 700px) {
+  .blueprints .notes-group {grid-template-columns: minmax(0,1fr)}
+  .blueprints .data-note {grid-column: 1}
+}

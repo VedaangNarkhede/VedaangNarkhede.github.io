@@ -1,0 +1,304 @@
+{
+  "chapters": [
+    {
+      "title": "Build the image dataset",
+      "body": "The repository documents SynthBuster, a generated-image benchmark with nine generators, and points to RAISE-1k for corresponding camera photographs. In my CNN notebook’s saved run, the loader found 999 real files and fell back to a folder named synthset_1k for 8,991 generated candidates. It sampled 999 generated images and split the balanced set into 1,398 training, 300 validation, and 300 test images.",
+      "result": "The recorded split is balanced by real and generated label.",
+      "evidence": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/cnn.ipynb"
+    },
+    {
+      "title": "Train a baseline on RGB pixels",
+      "body": "I resized images to 128 × 128 RGB and trained a classifier with three convolution, ReLU, and max-pooling stages. The fully connected head uses dropout and emits one logit per image. The notebook selects weights using validation accuracy and evaluates the resulting model on its 300-image test split.",
+      "result": "The notebook reports **78.33% accuracy**, 77.42% precision, 80.00% recall, and 0.7869 F1. It labeled 35 real photos as generated and missed 30 generated examples.",
+      "evidence": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/cnn.ipynb",
+      "image": "DiffusionConfusion.webp",
+      "imageSize": [
+        396,
+        385
+      ],
+      "caption": "Confusion matrix saved in the CNN notebook. Rows are actual labels. Columns are predictions."
+    },
+    {
+      "title": "Measure patterns in the frequency domain",
+      "body": "The team’s separate image detector looks for repeating patterns in local pixel differences. It computes a cross-difference residual for each color channel, applies a centered two-dimensional FFT, then summarizes the magnitude around spectral peaks. The robust variant repeats feature extraction at 256, 128, and 64 pixels.",
+      "result": "The frequency branch gives a classifier features from across image scales.",
+      "evidence": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/src/robust_pipeline/feature_extraction.py"
+    },
+    {
+      "title": "Check sensitivity to common edits",
+      "body": "The repository contains separate evaluations for JPEG compression, blur, noise, rescaling, crops, and denoising. The robust training path augments images, removes low-variance features, scales the rest, and fits a class-balanced LightGBM classifier. It sweeps decision thresholds on validation data using macro F1.",
+      "result": "The stored threshold comes from the validation split. The CNN’s 78.33% belongs to its own test split.",
+      "evidence": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/src/robust_pipeline/train.py"
+    },
+    {
+      "title": "Sample a video across its duration",
+      "body": "The video extension reads clips from separate real and generated directories. By default it samples 16 frames across each clip, resizes frames to 1024 × 1024 for feature extraction, and repeats the last available frame when the sequence is short.",
+      "result": "Each clip becomes an ordered sequence of 147-value frame feature vectors.",
+      "evidence": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/video_src/preprocessing/extractor.py"
+    },
+    {
+      "title": "Use frame order to score the clip",
+      "body": "A spatial feature network maps each frame vector to an embedding. An LSTM receives the embeddings in order and a final head produces a clip-level logit. The training configuration supports freezing the spatial weights first and unfreezing them for joint fine-tuning.",
+      "result": "The video implementation is a separate experiment. Its data sources and aggregate performance are unverified.",
+      "evidence": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/video_src/models/video_network.py"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "images",
+      "label": "Labeled images",
+      "kind": "input",
+      "x": 130,
+      "y": 230,
+      "chapter": 0,
+      "detail": "The recorded CNN run sampled 999 images per class. The project README separately documents SynthBuster and RAISE-1k.",
+      "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/synthbuster/readme.md"
+    },
+    {
+      "id": "split",
+      "label": "Balanced split",
+      "kind": "process",
+      "x": 340,
+      "y": 102,
+      "chapter": 0,
+      "detail": "The 1,998 selected images are split 1,398 / 300 / 300 while preserving the real/generated balance.",
+      "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/cnn.ipynb"
+    },
+    {
+      "id": "cnn",
+      "label": "RGB classifier",
+      "kind": "process",
+      "x": 555,
+      "y": 102,
+      "chapter": 1,
+      "detail": "Three convolution, activation, and pooling stages consume 128 × 128 inputs.",
+      "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/cnn.ipynb"
+    },
+    {
+      "id": "metrics",
+      "label": "Test metrics",
+      "kind": "output",
+      "x": 555,
+      "y": 355,
+      "chapter": 1,
+      "detail": "The confusion matrix counts 235 correct decisions out of 300. F1 for the generated class is 0.7869.",
+      "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/cnn.ipynb"
+    },
+    {
+      "id": "fft",
+      "label": "Multi-scale FFT",
+      "kind": "process",
+      "x": 340,
+      "y": 280,
+      "chapter": 2,
+      "detail": "Cross-difference residuals are transformed into a magnitude spectrum and summarized near spectral peaks.",
+      "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/src/robust_pipeline/feature_extraction.py"
+    },
+    {
+      "id": "lightgbm",
+      "label": "Robust detector",
+      "kind": "process",
+      "x": 340,
+      "y": 420,
+      "chapter": 3,
+      "detail": "Variance filtering and scaling precede LightGBM. The threshold is picked using validation macro F1.",
+      "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/src/robust_pipeline/train.py"
+    },
+    {
+      "id": "transforms",
+      "label": "Edit tests",
+      "kind": "output",
+      "x": 130,
+      "y": 420,
+      "chapter": 3,
+      "detail": "Transformation scripts measure detector behavior under different compression strengths, resizing, blur, and other edits.",
+      "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/src/analysis/rigorous_evaluation.py"
+    }
+  ],
+  "edges": [
+    [
+      "images",
+      "split"
+    ],
+    [
+      "split",
+      "cnn"
+    ],
+    [
+      "cnn",
+      "metrics"
+    ],
+    [
+      "images",
+      "fft"
+    ],
+    [
+      "fft",
+      "lightgbm"
+    ],
+    [
+      "lightgbm",
+      "transforms"
+    ]
+  ],
+  "diagramParts": [
+    {
+      "id": "images",
+      "title": "Image detection and robustness",
+      "start": 0
+    },
+    {
+      "id": "video",
+      "title": "Temporal detection",
+      "start": 4,
+      "nodes": [
+        {
+          "id": "clip",
+          "label": "Input clip",
+          "kind": "input",
+          "x": 135,
+          "y": 122,
+          "chapter": 0,
+          "detail": "The settings point the feature extractor to separate folders for real and generated videos.",
+          "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/config.yaml"
+        },
+        {
+          "id": "frames",
+          "label": "Sample frames",
+          "kind": "process",
+          "x": 345,
+          "y": 122,
+          "chapter": 0,
+          "detail": "Sample frames uniformly across the timeline. The default sequence length is 16.",
+          "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/video_src/preprocessing/extractor.py"
+        },
+        {
+          "id": "features",
+          "label": "Frame features",
+          "kind": "process",
+          "x": 552,
+          "y": 122,
+          "chapter": 0,
+          "detail": "Produce one frequency feature vector of length 147 per sampled frame.",
+          "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/video_src/preprocessing/extractor.py"
+        },
+        {
+          "id": "spatial",
+          "label": "Spatial embedding",
+          "kind": "process",
+          "x": 552,
+          "y": 326,
+          "chapter": 1,
+          "detail": "Use the spatial detector before its output layer to extract a compact embedding.",
+          "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/video_src/models/video_network.py"
+        },
+        {
+          "id": "lstm",
+          "label": "LSTM",
+          "kind": "process",
+          "x": 345,
+          "y": 326,
+          "chapter": 1,
+          "detail": "Combine the ordered frame embeddings using the recurrent hidden state.",
+          "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/video_src/models/video_network.py"
+        },
+        {
+          "id": "score",
+          "label": "Clip score",
+          "kind": "output",
+          "x": 135,
+          "y": 326,
+          "chapter": 1,
+          "detail": "The final classification head produces a single clip-level logit.",
+          "source": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/video_src/models/video_network.py"
+        }
+      ],
+      "edges": [
+        [
+          "clip",
+          "frames"
+        ],
+        [
+          "frames",
+          "features"
+        ],
+        [
+          "features",
+          "spatial"
+        ],
+        [
+          "spatial",
+          "lstm"
+        ],
+        [
+          "lstm",
+          "score"
+        ]
+      ]
+    }
+  ],
+  "research": {
+    "intro": "This team project investigated whether image detectors can distinguish generated images and how everyday image edits affect their output. My contribution was the pixel-based CNN benchmark.",
+    "contributions": [
+      {
+        "title": "RGB CNN baseline",
+        "text": "I contributed the notebook for sample balancing, training, and split-level evaluation, including the confusion matrix.",
+        "url": "https://github.com/AnkeshM/Diffusion_model_detection/commit/38360ac670ffeca1c4c1137a16522dfb104b0920",
+        "label": "See my notebook contribution"
+      }
+    ],
+    "datasets": [
+      {
+        "name": "SynthBuster",
+        "file": "synthbuster/readme.md",
+        "usage": "Quentin Bammey’s generated-image benchmark uses prompts loosely based on RAISE-1k scenes. It provides 1,000 images per generator, with nine generators including DALL·E, Midjourney, Firefly, Glide, and Stable Diffusion variants.",
+        "url": "https://zenodo.org/records/10066460",
+        "sourceLabel": "Original dataset on Zenodo",
+        "rows": "9,000 generated images",
+        "relatedSources": [
+          {
+            "label": "Repository dataset README",
+            "url": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/synthbuster/readme.md"
+          }
+        ]
+      },
+      {
+        "name": "RAISE-1k",
+        "file": "Data/images/ in the saved CNN run",
+        "usage": "The dataset README recommends RAISE-1k as the real-photo comparison set. The CNN log counts 999 real images under Data/images/. That count refers to the notebook run.",
+        "url": "https://loki.disi.unitn.it/RAISE/download.html",
+        "sourceLabel": "Original RAISE downloads",
+        "rows": "1,000 photos in the published subset"
+      },
+      {
+        "name": "CNN fallback image collection",
+        "file": "Data/synthset_1k/",
+        "usage": "The notebook pooled 8,991 generated candidates from the fallback folder and selected 999 before splitting. The notebook log identifies the local folder. No archive URL for that specific copy is recorded.",
+        "url": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/cnn.ipynb",
+        "sourceLabel": "See the logged source and counts",
+        "rows": "8,991 generated candidates"
+      },
+      {
+        "name": "Video input collections",
+        "file": "video_extension/real/ and video_extension/fake/",
+        "usage": "The video configuration specifies separate real and generated clip inputs. The repository specifies frame sampling settings and leaves collection provenance unspecified.",
+        "url": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/video_extension/config.yaml",
+        "sourceLabel": "See the input configuration"
+      }
+    ],
+    "findings": [
+      {
+        "title": "What the CNN score measures",
+        "text": "The notebook stratifies a per-image split by class. A split grouped by source photo, prompt, or generator would answer a different question about generalization to unseen content or generators.",
+        "url": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/cnn.ipynb",
+        "label": "Inspect the split"
+      },
+      {
+        "title": "Threshold selection",
+        "text": "The robust training script selects the threshold that maximizes macro F1 on validation data, then reports on that same split. An untouched test split would be needed to estimate generalization after threshold selection.",
+        "url": "https://github.com/AnkeshM/Diffusion_model_detection/blob/7038469d2c799ae735c25cc5d56de147168b049f/src/robust_pipeline/train.py",
+        "label": "Inspect the threshold sweep"
+      }
+    ]
+  }
+}

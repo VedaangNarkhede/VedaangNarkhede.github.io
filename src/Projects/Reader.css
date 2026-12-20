@@ -1,0 +1,51 @@
+.blueprints.bp-reader {padding-block:clamp(1.1rem,3vw,3.4rem)}
+.blueprints .eyeline,.blueprints .visual-head {color:var(--bp-accent); text-transform:uppercase}
+.blueprints .bp-heading .eyeline {margin-bottom:.7rem}
+.blueprints .reading {display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:start; gap:clamp(1.3rem,4vw,4rem)}
+.blueprints .visual {
+  grid-column:2; grid-row:1; position:sticky; border-radius:1rem; overflow:hidden;
+  top:max(0px, calc((100dvh - var(--visual-height,64dvh)) / 2));
+  margin-top:max(0px, calc((100dvh - var(--visual-height,64dvh)) / 2));
+}
+.blueprints .visual-head,.blueprints .chapter-nav {padding:.7rem 1rem}
+.blueprints .visual-head {display:flex; align-items:center; justify-content:space-between; gap:.7rem; border-bottom:1px solid var(--hair)}
+.blueprints .visual-head > span:first-child {margin-right:auto}
+.blueprints :is(.visual-head,.zoom) button {color:var(--bp-ink); background:transparent; border:1px solid var(--hair); border-radius:2rem; padding:.35rem .7rem; cursor:pointer}
+.blueprints .diagram-slot {min-height:min(46vw,54vh)}
+.blueprints .diagram {position:relative; width:100%; height:min(46vw,54vh)}
+.blueprints .zoom {width:min(96vw,980px); max-width:96vw; padding:0; color:var(--bp-ink); background:var(--face); border:1px solid var(--hair); border-radius:.9rem}
+html:has(.bp-reader .zoom[open]) {overflow:hidden}
+.blueprints .zoom::backdrop {background:#081925b8}
+.blueprints .zoom-head {padding:.8rem; display:flex; align-items:center; justify-content:space-between}
+.blueprints .zoom-scroll {overflow:auto; max-height:75svh; background:var(--panel); scrollbar-width:none}
+.blueprints .zoom .diagram {min-width:680px; height:min(72vh,680px); min-height:520px}
+.blueprints .chapter-nav {border-top:1px solid var(--hair); gap:.35rem}
+.blueprints .chapter-nav button {padding:.45rem .65rem}
+.blueprints .chapter-nav button[aria-current] {background:var(--bp-ink); color:var(--face)}
+.blueprints .narrative {grid-column:1; grid-row:1}
+.blueprints .chapter {min-height:100dvh; border-top:1px solid var(--hair); padding-block:clamp(1rem,6vh,4rem); display:flex; flex-direction:column; align-items:flex-start; justify-content:center}
+.blueprints .chapter h2 {font-size:clamp(1.9rem,3vw,3.45rem); line-height:1.1; letter-spacing:-.045em; margin-top:.4rem}
+.blueprints .chapter > p:not(.eyeline) {margin-top:.9rem; max-width:59ch; color:var(--secondary)}
+.blueprints .outcome {border-inline-start:2px solid var(--bp-accent); padding-inline-start:.9rem}
+.blueprints .chapter :is(.text-link,.detail-photo,.sample) {display:block; margin-top:1rem}
+.blueprints .chapter :is(.detail-photo,.sample) {width:100%}
+.blueprints .detail-photo img {width:100%; height:auto; max-height:260px; object-fit:contain; background:var(--panel); border-radius:.5rem}
+.blueprints .detail-photo figcaption {color:var(--secondary)}
+.blueprints .text-link {color:var(--bp-accent); font-weight:600}
+.blueprints .bp-end {align-items:center; justify-content:space-between; border-top:1px solid var(--hair); margin-top:2.4rem; padding:2rem 0}
+.blueprints .component-hint {font-size:.83rem; color:var(--secondary); margin:.35rem .95rem 0}
+@media (max-width:780px) and (orientation:portrait), (max-width:560px) {
+  .blueprints .reading {display:block}
+  .blueprints .visual {top:0; margin-top:0; z-index:2}
+  .blueprints :is(.diagram,.diagram-slot) {height:clamp(145px,29svh,300px); min-height:0}
+  .blueprints :is(.visual-head,.chapter-nav) {padding:.35rem .6rem}
+  .blueprints .chapter-nav {flex-wrap:nowrap; overflow:auto; scrollbar-width:none}
+  .blueprints .chapter-nav button {padding:.3rem .55rem}
+  .blueprints .chapter {min-height:calc(100dvh - var(--diagram-inset,36dvh)); scroll-margin-top:var(--diagram-inset,36dvh); padding-block:1.35rem}
+  .blueprints .component-hint {margin:.2rem .65rem; font-size:.8rem}
+}
+@media (orientation:landscape) and (max-height:600px) and (min-width:561px) {
+  .blueprints .reading {gap:1.2rem}
+  .blueprints :is(.visual-head,.chapter-nav) {padding:.25rem .5rem}
+  .blueprints :is(.diagram,.diagram-slot) {height:48dvh; min-height:0}
+}

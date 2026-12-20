@@ -1,0 +1,146 @@
+{
+  "chapters": [
+    {
+      "title": "Distribute the frame list",
+      "body": "The input model is first inspected based on it's meshes then divided into different meshes, then these smaller models containing smaller mesh parts are distributed to the workers and uses a thread pool to re-ditribute if any worker fails.",
+      "evidence": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm/blob/main/backend/coordinator.py",
+      "result": "Workers can finish in any order.",
+      "caption": "Example",
+      "sample": "The input can be a humanoid 3d model, which can be distributed into smaller mesh like head, chest, hands, legs as these smaller mesh are independant from others and the only thing joining them is the bone which will be the meta data and not needed for any rendering purpose."
+    },
+    {
+      "title": "Retry failed work",
+      "body": "When a worker call fails, the coordinator tries the frame on another worker up to a configured retry limit, that is if any worker doesn't response to take up a task, or if in between the task running the worker dies, or if after significant time the worker doesn't respond with the task assigned then it is given to another worker.",
+      "result": "Other workers can finish the unavailable worker’s assignments.",
+      "evidence": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm/blob/main/backend/coordinator.py"
+    },
+    {
+      "title": "Reassemble in frame order",
+      "body": "The coordinator sorts results by mesh ID. Following which it is resemabled exactly how the main model looks and was broken down into smaller meshes, using any meta data if present is restored how it was before, with addition of the rendered textures. The benchmark used deterministic 480 × 270 PPM images and three runs for each worker count.",
+      "result": "The reported 2.31× speedup measures the synthetic distribution workload.",
+      "evidence": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm/blob/main/docs/benchmark.md"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step-1",
+      "label": "Mesh list",
+      "kind": "input",
+      "x": 319,
+      "y": 135,
+      "chapter": 0,
+      "detail": "Each task carries a mesh ID, the individual mesh and an optional payload.",
+      "source": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm/blob/main/backend/coordinator.py"
+    },
+    {
+      "id": "step-2",
+      "label": "Coordinator",
+      "kind": "process",
+      "x": 481,
+      "y": 134,
+      "chapter": 0,
+      "detail": "Round-robin assignment spreads the initial tasks across available worker IDs.",
+      "source": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm/blob/main/backend/coordinator.py"
+    },
+    {
+      "id": "step-3",
+      "label": "Worker calls",
+      "kind": "process",
+      "x": 481,
+      "y": 243,
+      "chapter": 1,
+      "detail": "Each worker receives the frames assigned to it.",
+      "source": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm/blob/main/backend/coordinator.py"
+    },
+    {
+      "id": "step-4",
+      "label": "Retry decision",
+      "kind": "decision",
+      "x": 135,
+      "y": 244,
+      "chapter": 1,
+      "detail": "A failed worker call can advance to another worker within the retry budget.",
+      "source": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm/blob/main/backend/coordinator.py"
+    },
+    {
+      "id": "step-5",
+      "label": "Ordered meshes",
+      "kind": "output",
+      "x": 135,
+      "y": 372,
+      "chapter": 2,
+      "detail": "Results are sorted by mesh ID before the caller consumes them.",
+      "source": "https://github.com/AkshatSharma25/BlenderGrid-3D-render-farm/blob/main/docs/benchmark.md"
+    },
+    {
+      "id": "node-6",
+      "label": "Input model",
+      "chapter": 0,
+      "kind": "input",
+      "x": 185,
+      "y": 53,
+      "detail": "The blender model given input from the user."
+    },
+    {
+      "id": "node-7",
+      "label": "Mesh Breakdown",
+      "chapter": 0,
+      "kind": "process",
+      "detail": "The input model is inspected and broken down into smaller meshes.",
+      "x": 185,
+      "y": 136
+    },
+    {
+      "id": "node-8",
+      "label": "Coordinator combiner",
+      "chapter": 2,
+      "kind": "process",
+      "detail": "All the meshes which are rendered and received are combined exactly how the orignal model was present.",
+      "x": 291,
+      "y": 372
+    },
+    {
+      "id": "node-9",
+      "label": "Combined Rendered Model",
+      "chapter": 2,
+      "kind": "output",
+      "detail": "The final rendered model is sent back to the user once the whole job is completed.",
+      "x": 473,
+      "y": 371
+    }
+  ],
+  "edges": [
+    [
+      "step-1",
+      "step-2"
+    ],
+    [
+      "step-2",
+      "step-3"
+    ],
+    [
+      "step-3",
+      "step-4"
+    ],
+    [
+      "step-4",
+      "step-5"
+    ],
+    [
+      "node-7",
+      "step-1"
+    ],
+    [
+      "node-6",
+      "node-7"
+    ],
+    [
+      "node-8",
+      "node-9"
+    ],
+    [
+      "step-5",
+      "node-8"
+    ]
+  ]
+}
